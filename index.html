@@ -155,5 +155,15 @@ footer{
 
 <footer>© 2014 ATLAS INSTITUTE</footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://tznaxtqdltdjngrlzjww.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nUEN_miMDoaUtJaR4JZftQ_EZ4CPtiU";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </body>
 </html>
