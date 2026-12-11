@@ -4,300 +4,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ATLAS Institute</title>
+<title>Atlas Institute Management System</title>
 
-  <style>
+<style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f3f6;color:#263445}
-header{background:#1769aa;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:27px;letter-spacing:2px}
-header p{margin:8px 0 0}
-  
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f1f4f8;
+  color:#263445;
+}
+header{
+  background:linear-gradient(135deg,#123d68,#2879b9);
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+  border-bottom:5px solid #aeb8c2;
+}
+header img{
+  width:115px;
+  height:auto;
+  max-width:70%;
+  margin-bottom:12px;
+}
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0;color:#e4edf6}
+main{
+  max-width:1100px;
+  margin:25px auto;
+  padding:15px;
+}
+.welcome{
+  background:white;
+  padding:22px;
+  border-radius:14px;
+  margin-bottom:25px;
+}
+h2{color:#245b91}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  gap:15px;
+  margin:18px 0 30px;
+}
+.card{
+  background:white;
+  border:1px solid #dce3eb;
+  border-radius:14px;
+  padding:22px;
+  border-right:5px solid #1769aa;
+  box-shadow:0 3px 12px rgba(0,0,0,.06);
+  text-align:center;
+}
+.card h3{
+  margin:0 0 10px;
+  color:#174f80;
+}
+.card p{
+  margin:0;
+  color:#737b87;
+  font-size:14px;
+}
+.year{
+  max-width:300px;
+  margin:20px auto 30px;
+  border-top:4px solid #1769aa;
+}
+.year p:first-of-type{
+  font-size:28px;
+  font-weight:bold;
+  color:#1769aa;
+}
+footer{
+  text-align:center;
+  padding:25px;
+  color:#737b87;
+}
+</style>
+</head>
 
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>👨‍🎓 قوتابیان</h3>
-      <p>بەڕێوەبردنی قوتابیان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>👨‍🏫 مامۆستایان</h3>
-      <p>بەڕێوەبردنی مامۆستایان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>🏢 بەشەکان</h3>
-      <p>پێنج بەشی پەیمانگە</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>📚 وانەکان</h3>
-      <p>بەڕێوەبردنی وانەکان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>📋 ئامادەبوون</h3>
-      <p>تۆمارکردنی ئامادەبوون</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>🎯 چالاکییەکان</h3>
-      <p>بەڕێوەبردنی چالاکییەکان</p>
-    </div>
-  </div>
-</section>
-main{max-width:1100px;margin:25px auto;padding:15px}
-.welcome{background:white;padding:20px;border-radius:14px;margin-bottom:20px}
-h2{color:#1769aa}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{background:white;border-radius:13px;padding:22px;border-right:5px solid #1769aa;box-shadow:0 2px 8px #00000010}
-.card h3{margin:0 0 10px;color:#1769aa}
-.card p{margin:0;color:#737b87;font-size:14px}
-footer{text-align:center;padding:25px;color:#737b87}
-</style>
-</head><style>
-body {
-  background: #f1f4f8;
-  color: #263445;
-  font-family: Arial, sans-serif;
-  margin: 0;
-}
-header {
-  background: linear-gradient(135deg, #123d68, #2879b9);
-  color: white;
-  text-align: center;
-  padding: 35px 15px;
-  border-bottom: 5px solid #aeb8c2;
-}
-header h1 {
-  margin: 0;
-  font-size: 30px;
-}
-header p {
-  margin-bottom: 0;
-  color: #e4edf6;
-}
-.card {
-  background: white;
-  border: 1px solid #dce3eb;
-  border-radius: 14px;
-  padding: 22px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-  text-align: center;
-}
-.card h3 {
-  color: #174f80;
-}
-</style>
 <body>
-<header>
-<!DOCTYPE html>
-<html lang="ku" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ATLAS Institute</title>
 
-  <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f3f6;color:#263445}
-header{background:#1769aa;color:white;padding:22px;text-align:center}
-header h1{margin:0;font-size:27px;letter-spacing:2px}
-header p{margin:8px 0 0}
-  
-
-  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px">
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>👨‍🎓 قوتابیان</h3>
-      <p>بەڕێوەبردنی قوتابیان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>👨‍🏫 مامۆستایان</h3>
-      <p>بەڕێوەبردنی مامۆستایان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>🏢 بەشەکان</h3>
-      <p>پێنج بەشی پەیمانگە</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>📚 وانەکان</h3>
-      <p>بەڕێوەبردنی وانەکان</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>📋 ئامادەبوون</h3>
-      <p>تۆمارکردنی ئامادەبوون</p>
-    </div>
-    <div style="background:#edf3f8;padding:18px;border-radius:12px">
-      <h3>🎯 چالاکییەکان</h3>
-      <p>بەڕێوەبردنی چالاکییەکان</p>
-    </div>
-  </div>
-</section>
-main{max-width:1100px;margin:25px auto;padding:15px}
-.welcome{background:white;padding:20px;border-radius:14px;margin-bottom:20px}
-h2{color:#1769aa}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.card{background:white;border-radius:13px;padding:22px;border-right:5px solid #1769aa;box-shadow:0 2px 8px #00000010}
-.card h3{margin:0 0 10px;color:#1769aa}
-.card p{margin:0;color:#737b87;font-size:14px}
-footer{text-align:center;padding:25px;color:#737b87}
-</style>
-</head><style>
-body {
-  background: #f1f4f8;
-  color: #263445;
-  font-family: Arial, sans-serif;
-  margin: 0;
-}
-header {
-  background: linear-gradient(135deg, #123d68, #2879b9);
-  color: white;
-  text-align: center;
-  padding: 35px 15px;
-  border-bottom: 5px solid #aeb8c2;
-}
-header h1 {
-  margin: 0;
-  font-size: 30px;
-}
-header p {
-  margin-bottom: 0;
-  color: #e4edf6;
-}
-.card {
-  background: white;
-  border: 1px solid #dce3eb;
-  border-radius: 14px;
-  padding: 22px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-  text-align: center;
-}
-.card h3 {
-  color: #174f80;
-}
-</style>
-<body>
 <header>
-<h1>ATLAS</h1>
-<p>INSTITUTE MANAGEMENT SYSTEM</p>
-<p>سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
+  <img src="atlas-logo.png" alt="Atlas Institute Logo">
+  <h1>ATLAS INSTITUTE</h1>
+  <p>INSTITUTE MANAGEMENT SYSTEM</p>
+  <p>سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
 </header>
+
 <main>
-<section id="atlas-dashboard" style="padding:20px;direction:rtl;font-family:Arial,sans-serif">
-  <h2 style="color:#245b91">داشبۆردی بەڕێوەبەرایەتی ئەتڵەس</h2>
-  <p style="color:#666">بەخێربێیت بۆ سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
-</section>
+
 <section class="welcome">
-<h2>بەخێربێیت بۆ سیستەمی ئەتڵەس</h2>
-<p>سیستەمی بەڕێوەبردن و چاودێری هەموو بەشەکانی پەیمانگە</p>
+  <h2>داشبۆردی بەڕێوەبەرایەتی ئەتڵەس</h2>
+  <p>بەخێربێیت بۆ سیستەمی بەڕێوەبردن و چاودێری پەیمانگەی ئەتڵەس</p>
 </section>
+
 <h2>بەڕێوەبردن</h2>
 <div class="grid">
-<div class="card"><h3>بەڕێوەبەری گشتی</h3><p>General Manager</p></div>
-<div class="card"><h3>بەڕێوەبەری یاریدەدەر</h3><p>Assistant Manager</p></div>
-<div class="card"><h3>بەڕێوەبەرانی بەشەکان</h3><p>Department Admins</p></div>
-<div class="card"><h3>مامۆستایان</h3><p>Teachers</p></div>
-<div class="card"><h3>قوتابیان</h3><p>Students</p></div>
+  <div class="card">
+    <h3>بەڕێوەبەری گشتی</h3>
+    <p>General Manager</p>
+  </div>
+  <div class="card">
+    <h3>بەڕێوەبەری یاریدەدەر</h3>
+    <p>Assistant Manager</p>
+  </div>
+  <div class="card">
+    <h3>بەڕێوەبەرانی بەشەکان</h3>
+    <p>Department Admins</p>
+  </div>
+  <div class="card">
+    <h3>مامۆستایان</h3>
+    <p>Teachers</p>
+  </div>
+  <div class="card">
+    <h3>قوتابیان</h3>
+    <p>Students</p>
+  </div>
 </div>
-<h2>بەشە ئەکادیمییەکان</h2><div class="card" style="max-width:300px; margin:20px auto; border-top:4px solid #1769aa;">
+
+<h2>بەشە ئەکادیمییەکان</h2>
+<div class="grid">
+  <div class="card"><h3>چارەسەری سروشتی</h3><p>Natural Therapy</p></div>
+  <div class="card"><h3>کۆمپیوتەر</h3><p>Computer</p></div>
+  <div class="card"><h3>کارگێڕی</h3><p>Administration</p></div>
+  <div class="card"><h3>ژمێریاری</h3><p>Accounting</p></div>
+  <div class="card"><h3>وەرزش</h3><p>Sport</p></div>
+</div>
+
+<div class="card year">
   <h3>ساڵی دامەزراندن</h3>
-  <p style="font-size:28px; font-weight:bold; color:#1769aa;">٢٠١٤</p>
+  <p>٢٠١٤</p>
   <p>Establishment Year</p>
 </div>
-<div class="grid">
-<div class="card"><h3>چارەسەری سروشتی</h3><p>Natural Therapy</p></div>
-<div class="card"><h3>کۆمپیوتەر</h3><p>Computer</p></div>
-<div class="card"><h3>کارگێڕی</h3><p>Administration</p></div>
-<div class="card"><h3>ژمێریاری</h3><p>Accounting</p></div>
-<div class="card"><h3>وەرزش</h3><p>Sport</p></div>
-</div>
+
 <h2>بەشەکانی سیستەم</h2>
 <div class="grid">
-<div class="card"><h3>قوتابیان و زانیارییان</h3><p>Student Records</p></div>
-<div class="card"><h3>وانەکان</h3><p>Lessons</p></div>
-<div class="card"><h3>ئامادەبوون</h3><p>Attendance</p></div>
-<div class="card"><h3>نمرە و ئەنجامەکان</h3><p>Grades & Results</p></div>
-<div class="card"><h3>مۆڵەتی قوتابیان</h3><p>Student Leave</p></div>
-<div class="card"><h3>مۆڵەتی مامۆستایان</h3><p>Teacher Leave</p></div>
-<div class="card"><h3>پلانی مانگانە</h3><p>Monthly Plans</p></div>
-<div class="card"><h3>ڕاپۆرتی مامۆستایان</h3><p>Teacher Reports</p></div>
-<div class="card"><h3>چالاکییەکان</h3><p>Activities</p></div>
+  <div class="card"><h3>قوتابیان و زانیارییان</h3><p>Student Records</p></div>
+  <div class="card"><h3>وانەکان</h3><p>Lessons</p></div>
+  <div class="card"><h3>ئامادەبوون</h3><p>Attendance</p></div>
+  <div class="card"><h3>نمرە و ئەنجامەکان</h3><p>Grades & Results</p></div>
+  <div class="card"><h3>مۆڵەتی قوتابیان</h3><p>Student Leave</p></div>
+  <div class="card"><h3>مۆڵەتی مامۆستایان</h3><p>Teacher Leave</p></div>
+  <div class="card"><h3>پلانی مانگانە</h3><p>Monthly Plans</p></div>
+  <div class="card"><h3>ڕاپۆرتی مامۆستایان</h3><p>Teacher Reports</p></div>
+  <div class="card"><h3>چالاکییەکان</h3><p>Activities</p></div>
 </div>
+
 </main>
-<footer>© ATLAS INSTITUTE</footer>
-<div style="text-align:center; margin:25px auto;">
-  <div style="font-size:38px; font-weight:bold; color:#1769aa; letter-spacing:3px;">
-    ATLAS
-  </div>
-  <div style="font-size:14px; color:#777;">
-    INSTITUTE
-  </div>
-</div>
-</body>
-</html>
-<h1>ATLAS</h1>
-<p>INSTITUTE MANAGEMENT SYSTEM</p>
-<p>سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
-</header>
-<main>
-<section id="atlas-dashboard" style="padding:20px;direction:rtl;font-family:Arial,sans-serif">
-  <h2 style="color:#245b91">داشبۆردی بەڕێوەبەرایەتی ئەتڵەس</h2>
-  <p style="color:#666">بەخێربێیت بۆ سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
-</section>
-<section class="welcome">
-<h2>بەخێربێیت بۆ سیستەمی ئەتڵەس</h2>
-<p>سیستەمی بەڕێوەبردن و چاودێری هەموو بەشەکانی پەیمانگە</p>
-</section>
-<h2>بەڕێوەبردن</h2>
-<div class="grid">
-<div class="card"><h3>بەڕێوەبەری گشتی</h3><p>General Manager</p></div>
-<div class="card"><h3>بەڕێوەبەری یاریدەدەر</h3><p>Assistant Manager</p></div>
-<div class="card"><h3>بەڕێوەبەرانی بەشەکان</h3><p>Department Admins</p></div>
-<div class="card"><h3>مامۆستایان</h3><p>Teachers</p></div>
-<div class="card"><h3>قوتابیان</h3><p>Students</p></div>
-</div>
-<h2>بەشە ئەکادیمییەکان</h2><div class="card" style="max-width:300px; margin:20px auto; border-top:4px solid #1769aa;">
-  <h3>ساڵی دامەزراندن</h3>
-  <p style="font-size:28px; font-weight:bold; color:#1769aa;">٢٠١٤</p>
-  <p>Establishment Year</p>
-</div>
-<div class="grid">
-<div class="card"><h3>چارەسەری سروشتی</h3><p>Natural Therapy</p></div>
-<div class="card"><h3>کۆمپیوتەر</h3><p>Computer</p></div>
-<div class="card"><h3>کارگێڕی</h3><p>Administration</p></div>
-<div class="card"><h3>ژمێریاری</h3><p>Accounting</p></div>
-<div class="card"><h3>وەرزش</h3><p>Sport</p></div>
-</div>
-<h2>بەشەکانی سیستەم</h2>
-<div class="grid">
-<div class="card"><h3>قوتابیان و زانیارییان</h3><p>Student Records</p></div>
-<div class="card"><h3>وانەکان</h3><p>Lessons</p></div>
-<div class="card"><h3>ئامادەبوون</h3><p>Attendance</p></div>
-<div class="card"><h3>نمرە و ئەنجامەکان</h3><p>Grades & Results</p></div>
-<div class="card"><h3>مۆڵەتی قوتابیان</h3><p>Student Leave</p></div>
-<div class="card"><h3>مۆڵەتی مامۆستایان</h3><p>Teacher Leave</p></div>
-<div class="card"><h3>پلانی مانگانە</h3><p>Monthly Plans</p></div>
-<div class="card"><h3>ڕاپۆرتی مامۆستایان</h3><p>Teacher Reports</p></div>
-<div class="card"><h3>چالاکییەکان</h3><p>Activities</p></div>
-</div>
-</main>
-<footer>©
-<div style="text-align:center; margin:25px auto;">
-  <img
-    src="atlas-logo.png"
-    alt="Atlas Institute Logo"
-    style="width:180px; max-width:70%; height:auto; display:block; margin:0 auto 12px;"
-  >
-  <div style="font-size:24px; font-weight:bold; color:#1769aa;">
-    ATLAS INSTITUTE
-  </div>
-  <div style="font-size:14px; color:#777;">
-    2014
-  </div>
-</div>
- </footer>
-<div style="text-align:center; margin:25px auto;">
-  <div style="font-size:38px; font-weight:bold; color:#1769aa; letter-spacing:3px;">
-    ATLAS
-  </div>
-  <div style="font-size:14px; color:#777;">
-    INSTITUTE
-  </div>
-</div>
+
+<footer>© 2014 ATLAS INSTITUTE</footer>
+
 </body>
 </html>
