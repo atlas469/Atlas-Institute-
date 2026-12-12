@@ -492,23 +492,221 @@ function studentLeaveForm(){setForm(`<h3>داواکاری مۆڵەتی قوتا�
  <label>هۆکاری مۆڵەت<textarea id="sl_reason" required></textarea></label>
  <label>لینکی بەڵگە / دۆکیومێنت (ئەگەر هەیە)<input id="sl_evidence" type="url" placeholder="https://..."></label>
  <button class="btn">ناردنی داواکاری</button></form><p class="muted">بۆ بارکردنی فایل بە شێوەی ڕاستەوخۆ، پێویستە Storage bucket و ڕێکخستنی دەسەڵاتەکانی دروست بکرێت.</p>`)}
-async function saveStudentLeave(e){e.preventDefault();const {data:s,error:e1}=await supabaseClient.from("students").select("id").eq("user_id",currentUser.id).single();if(e1){showMessage("moduleNotice",e1.message,"error");return}
- const obj={student_id:s.id,leave_date:$("sl_date").value,number_of_days:Number($("sl_days").value),reason:$("sl_reason").value,evidence_path:$("sl_evidence").value||null,status:"pending"};
- const {error}=await supabaseClient.from("student_leave_requests").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");await loadStudentLeave();}
-async function setLeaveStatus(id,status,table){const {error}=await supabaseClient.from(table).update({status}).eq("id",id);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","دۆخی داواکاری گۆڕدرا.","success");await loadModule(activeModule.id)}
+async function saveStudentLeave(e){
+ e.preventDefault();
+
+ const {data:s,error:e1}=await supabaseClient
+  .from("students")
+  .select("id")
+  .eq("user_id",currentUser.id)
+  .single();
+
+ if(e1){
+  showMessage("moduleNotice",e1.message,"error");
+  return;
+ }
+
+ const obj={
+  student_id:s.id,
+  leave_date:$("sl_date").value,
+  number_of_days:Number($("sl_days").value),
+  reason:$("sl_reason").value.trim(),
+  evidence_path:$("sl_evidence").value||null,
+  status:"pending"
+ };
+
+ const {error}=await supabaseClient
+  .from("student_leave_requests")
+  .insert(obj);
+
+ if(error){
+  showMessage("moduleNotice",error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");
+ await loadStudentLeave();
+}
+
+
+async function setLeaveStatus(id,status,table){
+ const {error}=await supabaseClient
+  .from(table)
+  .update({status})
+  .eq("id",id);
+
+ if(error){
+  showMessage("moduleNotice",error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","دۆخی داواکاری گۆڕدرا.","success");
+ await loadModule(activeModule.id);
+}
+
+
+// ==============================
+// مۆڵەتی مامۆستایان
+// ==============================
 
 async function loadTeacherLeave(){
- let q=supabaseClient.from("teacher_leave_requests").select("id,user_id,leave_date,number_of_days,status,created_at").order("created_at",{ascending:false});
- if(isTeacher())q=q.eq("user_id",currentUser.id);
- const {data,error}=await q;if(error)throw error;
- setForm(isTeacher()?'<button class="btn" onclick="teacherLeaveForm()">داواکاری مۆڵەت</button>':"");
- setContent(tableHTML(data,[{key:"user_id",label:"ناسنامەی مامۆستا"},{key:"leave_date",label:"بەروار"},{key:"number_of_days",label:"ژمارەی ڕۆژ"},{key:"status",label:"دۆخ"}],isManager()?r=>`<button class="btn green" onclick="setLeaveStatus(${r.id},'approved','teacher_leave_requests')">پەسەند</button><button class="btn danger" onclick="setLeaveStatus(${r.id},'rejected','teacher_leave_requests')">ڕەتکردنەوە</button>`:null));
+
+ const {data,error}=await supabaseClient
+  .from("teacher_leave_requests")
+  .select("id,user_id,leave_date,number_of_days,reason,status,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error) throw error;
+
+ const rows=data||[];
+
+ // گەڕان بەدوای ناوی مامۆستایان
+ const userIds=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
+
+ let teacherNames={};
+
+ if(userIds.length){
+
+  const {data:teachers,error:teacherError}=await supabaseClient
+   .from("teachers")
+   .select("user_id,full_name")
+   .in("user_id",userIds);
+
+  if(teacherError){
+   throw new Error("هەڵە لە هێنانی ناوی مامۆستایان: "+teacherError.message);
+  }
+
+  (teachers||[]).forEach(t=>{
+   teacherNames[t.user_id]=t.full_name;
+  });
+ }
+
+ // مامۆستا تەنها داواکارییەکانی خۆی ببینێت
+ const visibleRows=isTeacher()
+  ?rows.filter(r=>r.user_id===currentUser.id)
+  :rows;
+
+ setForm(
+  isTeacher()
+   ?'<button class="btn" onclick="teacherLeaveForm()">داواکاری مۆڵەت</button>'
+   :""
+ );
+
+ setContent(tableHTML(
+  visibleRows,
+  [
+   {
+    value:r=>teacherNames[r.user_id]||"ناوی مامۆستا نەدۆزرایەوە",
+    label:"ناوی مامۆستا"
+   },
+   {key:"leave_date",label:"بەروار"},
+   {key:"number_of_days",label:"ژمارەی ڕۆژ"},
+   {key:"reason",label:"هۆکاری مۆڵەت"},
+   {key:"status",label:"دۆخ"}
+  ],
+  isManager()
+   ?r=>`
+    <button class="btn green"
+     onclick="setLeaveStatus(${r.id},'approved','teacher_leave_requests')">
+     پەسەند
+    </button>
+    <button class="btn danger"
+     onclick="setLeaveStatus(${r.id},'rejected','teacher_leave_requests')">
+     ڕەتکردنەوە
+    </button>
+   `
+   :null
+ ));
 }
-function teacherLeaveForm(){setForm(`<h3>داواکاری مۆڵەتی مامۆستا</h3><form onsubmit="saveTeacherLeave(event)">
- <div class="formgrid"><label>بەروار<input id="tl_date" type="date" required></label><label>ژمارەی ڕۆژ<input id="tl_days" type="number" min="1" required></label></div>
- <button class="btn">ناردنی داواکاری</button></form>`)}
-async function saveTeacherLeave(e){e.preventDefault();const obj={user_id:currentUser.id,leave_date:$("tl_date").value,number_of_days:Number($("tl_days").value),status:"pending"};
- const {error}=await supabaseClient.from("teacher_leave_requests").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");await loadTeacherLeave();}
+
+
+// فۆڕمی داواکاری مۆڵەتی مامۆستا
+function teacherLeaveForm(){
+
+ setForm(`
+  <h3>داواکاری مۆڵەتی مامۆستا</h3>
+
+  <form onsubmit="saveTeacherLeave(event)">
+
+   <div class="formgrid">
+
+    <label>
+     بەروار
+     <input id="tl_date" type="date" required>
+    </label>
+
+    <label>
+     ژمارەی ڕۆژ
+     <input id="tl_days" type="number" min="1" required>
+    </label>
+
+   </div>
+
+   <label>
+    هۆکاری وەرگرتنی مۆڵەت
+    <textarea
+     id="tl_reason"
+     required
+     placeholder="هۆکاری داواکاری مۆڵەت بنووسە..."
+    ></textarea>
+   </label>
+
+   <button class="btn" type="submit">
+    ناردنی داواکاری
+   </button>
+
+  </form>
+ `);
+}
+
+
+// ناردنی داواکاری مۆڵەتی مامۆستا
+async function saveTeacherLeave(e){
+
+ e.preventDefault();
+
+ const leaveDate=$("tl_date").value;
+ const days=Number($("tl_days").value);
+ const reason=$("tl_reason").value.trim();
+
+ if(!leaveDate || !days || days<1 || !reason){
+  showMessage(
+   "moduleNotice",
+   "تکایە بەروار و ژمارەی ڕۆژ و هۆکاری مۆڵەت پڕ بکەرەوە.",
+   "error"
+  );
+  return;
+ }
+
+ const obj={
+  user_id:currentUser.id,
+  leave_date:leaveDate,
+  number_of_days:days,
+  reason:reason,
+  status:"pending"
+ };
+
+ const {error}=await supabaseClient
+  .from("teacher_leave_requests")
+  .insert(obj);
+
+ if(error){
+  showMessage(
+   "moduleNotice",
+   "ناردنی داواکاری سەرکەوتوو نەبوو: "+error.message,
+   "error"
+  );
+  return;
+ }
+
+ showMessage(
+  "moduleNotice",
+  "داواکاری مۆڵەت بە سەرکەوتوویی نێردرا.",
+  "success"
+ );
+
+ await loadTeacherLeave();
+}
 
 async function loadMonthly(table,kind){
  let q=supabaseClient.from(table).select("*").order("year",{ascending:false}).order("month",{ascending:false});
