@@ -490,6 +490,518 @@ function stageOptions(selected){
 }
 
 // بەشی داهاتوو لێرەوە دەست پێ دەکات:
+
+async function loadStudentLeave(){
+ const manager=canManage();
+ let q=supabaseClient.from("student_leave_requests")
+  .select("*").order("created_at",{ascending:false});
+
+ if(isStudent()){
+  const {data:student,error:sErr}=await supabaseClient.from("students")
+   .select("id").eq("email",currentUser.email).maybeSingle();
+  if(sErr||!student){
+   setContent("تۆماری قوتابی نەدۆزرایەوە.");
+   return;
+  }
+  q=q.eq("student_id",student.id);
+ }else if(!manager){
+  setContent("ئەم بەشە بۆ تۆ بەردەست نییە.");
+  return;
+ }
+
+ const {data,error}=await q;
+ if(error){setContent("هەڵە لە هێنانی داواکارییەکان: "+esc(error.message));return;}
+ const rows=data||[];
+
+ let names={};
+ if(rows.length){
+  const ids=[...new Set(rows.map(r=>r.student_id))];
+  const {data:students}=await supabaseClient.from("students")
+   .select("id,full_name").in("id",ids);
+  (students||[]).forEach(s=>names[String(s.id)]=s.full_name);
+ }
+
+ let form="";
+ if(isStudent()){
+  form=`
+   <h3>داواکاری مۆڵەتی نوێ</h3>
+   <form onsubmit="saveStudentLeave(event)">
+    <label>ژمارەی مۆبایل
+     <input id="slPhone" type="tel" required placeholder="ژمارەی مۆبایل">
+    </label>
+    <div class="formgrid">
+     <label>بەرواری مۆڵەت
+      <input id="slDate" type="date" required>
+     </label>
+     <label>ژمارەی ڕۆژ
+      <input id="slDays" type="number" min="1" required>
+     </label>
+    </div>
+    <label>هۆکاری مۆڵەت
+     <textarea id="slReason" required></textarea>
+    </label>
+    <label>بەڵگەنامە یان لینکی بەڵگە (ئارەزوومەندانە)
+     <input id="slEvidence" type="url" placeholder="https://...">
+    </label>
+    <button class="btn" type="submit">ناردنی داواکاری</button>
+   </form>`;
+  setForm(form);
+ }else{
+  $("moduleActions").classList.add("hidden");
+ }
+
+ const cols=[
+  {key:"student_id",label:"ناسنامەی قوتابی",value:r=>names[String(r.student_id)]||r.student_id},
+  {key:"leave_date",label:"بەروار"},
+  {key:"number_of_days",label:"ژمارەی ڕۆژ"},
+  {key:"phone",label:"مۆبایل"},
+  {key:"reason",label:"هۆکار"},
+  {key:"evidence_path",label:"بەڵگە"},
+  {key:"status",label:"دۆخ"}
+ ];
+
+ setContent(tableHTML(rows,cols,manager?(r=>
+  (r.status==="pending"?
+   `<button class="btn green" onclick="updateLeaveStatus('student_leave_requests',${Number(r.id)},'approved')">پەسەندکردن</button>
+    <button class="btn danger" onclick="updateLeaveStatus('student_leave_requests',${Number(r.id)},'rejected')">ڕەتکردنەوە</button>`
+   :"")
+ ):null));
+}
+
+async function saveStudentLeave(e){
+ e.preventDefault();
+
+ const {data:student,error:sErr}=await supabaseClient.from("students")
+  .select("id").eq("email",currentUser.email).maybeSingle();
+
+ if(sErr||!student){
+  showMessage("moduleNotice","تۆماری قوتابی نەدۆزرایەوە.","error");
+  return;
+ }
+
+ const phone=$("slPhone").value.trim();
+ const leaveDate=$("slDate").value;
+ const days=Number($("slDays").value);
+ const reason=$("slReason").value.trim();
+ const evidence=$("slEvidence").value.trim();
+
+ if(!phone||!leaveDate||days<1||!reason){
+  showMessage("moduleNotice","تکایە خانە پێویستەکان پڕ بکەرەوە.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.from("student_leave_requests").insert({
+  student_id:student.id,
+  leave_date:leaveDate,
+  number_of_days:days,
+  reason,
+  evidence_path:evidence||null,
+  phone,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("moduleNotice","ناردنی داواکاری سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");
+ await loadStudentLeave();
+}
+
+async function loadTeacherLeave(){
+ const manager=isManager();
+ let q=supabaseClient.from("teacher_leave_requests")
+  .select("*").order("created_at",{ascending:false});
+
+ if(!manager&&!isAssistant()){
+  q=q.eq("user_id",currentUser.id);
+ }
+
+ const {data,error}=await q;
+ if(error){setContent("هەڵە لە هێنانی داواکارییەکان: "+esc(error.message));return;}
+
+ const rows=data||[];
+ let names={};
+
+ if(manager||isAssistant()){
+  const ids=[...new Set(rows.map(r=>r.user_id).filter(Boolean))];
+  if(ids.length){
+   const {data:profiles}=await supabaseClient.from("profiles")
+    .select("user_id,full_name").in("user_id",ids);
+   (profiles||[]).forEach(p=>names[String(p.user_id)]=p.full_name);
+  }
+ }
+
+ if(isTeacher()){
+  setForm(`
+   <h3>داواکاری مۆڵەتی مامۆستا</h3>
+   <form onsubmit="saveTeacherLeave(event)">
+    <div class="formgrid">
+     <label>بەروار
+      <input id="tlDate" type="date" required>
+     </label>
+     <label>ژمارەی ڕۆژ
+      <input id="tlDays" type="number" min="1" required>
+     </label>
+    </div>
+    <button class="btn" type="submit">ناردنی داواکاری</button>
+   </form>`);
+ }else{
+  $("moduleActions").classList.add("hidden");
+ }
+
+ const cols=[
+  {key:"user_id",label:"ناسنامەی مامۆستا",value:r=>names[String(r.user_id)]||r.user_id},
+  {key:"leave_date",label:"بەروار"},
+  {key:"number_of_days",label:"ژمارەی ڕۆژ"},
+  {key:"status",label:"دۆخ"}
+ ];
+
+ setContent(tableHTML(rows,cols,manager?(r=>
+  r.status==="pending"?
+   `<button class="btn green" onclick="updateLeaveStatus('teacher_leave_requests',${Number(r.id)},'approved')">پەسەندکردن</button>
+    <button class="btn danger" onclick="updateLeaveStatus('teacher_leave_requests',${Number(r.id)},'rejected')">ڕەتکردنەوە</button>`
+   :""
+ ):null));
+}
+
+async function saveTeacherLeave(e){
+ e.preventDefault();
+
+ const leaveDate=$("tlDate").value;
+ const days=Number($("tlDays").value);
+
+ if(!leaveDate||days<1){
+  showMessage("moduleNotice","بەروار و ژمارەی ڕۆژ دیاری بکە.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.from("teacher_leave_requests").insert({
+  user_id:currentUser.id,
+  leave_date:leaveDate,
+  number_of_days:days,
+  status:"pending"
+ });
+
+ if(error){
+  showMessage("moduleNotice","ناردنی داواکاری سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");
+ await loadTeacherLeave();
+}
+
+async function updateLeaveStatus(table,id,status){
+ if(!isManager()){
+  showMessage("moduleNotice","تەنها بەڕێوەبەری گشتی دەتوانێت بڕیار بدات.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.from(table)
+  .update({status}).eq("id",id);
+
+ if(error){
+  showMessage("moduleNotice","گۆڕینی دۆخ سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","بڕیارەکە پاشەکەوت کرا.","success");
+
+ if(table==="student_leave_requests")await loadStudentLeave();
+ if(table==="teacher_leave_requests")await loadTeacherLeave();
+}
+
+async function loadMonthly(table,type){
+ const manager=isManager();
+ const assistant=isAssistant();
+ const teacher=isTeacher();
+
+ let q=supabaseClient.from(table).select("*").order("created_at",{ascending:false});
+
+ if(teacher)q=q.eq("teacher_id",currentUser.id);
+
+ if(activeModule?.departmentId){
+  q=q.eq("department_id",activeModule.departmentId);
+ }
+
+ const {data,error}=await q;
+ if(error){setContent("هەڵە لە هێنانی زانیارییەکان: "+esc(error.message));return;}
+
+ const rows=data||[];
+ const title=type==="plans"?"پلانی مانگانە":"ڕاپۆرتی مانگانە";
+
+ let form="";
+ if(teacher){
+  if(type==="plans"){
+   form=`
+    <h3>ناردنی پلانی مانگانە</h3>
+    <form onsubmit="saveMonthly(event,'${table}','${type}')">
+     <div class="formgrid">
+      <label>مانگ<input id="mMonth" type="number" min="1" max="12" required></label>
+      <label>ساڵ<input id="mYear" type="number" min="2020" max="2100" required></label>
+     </div>
+     <label>ئامانجەکان<textarea id="mObjectives" required></textarea></label>
+     <label>بابەت و وانەکان<textarea id="mLessons" required></textarea></label>
+     <label>خشتەی جێبەجێکردن<textarea id="mSchedule"></textarea></label>
+     <label>چالاکییە پێشنیارکراوەکان<textarea id="mActivities"></textarea></label>
+     <button class="btn" type="submit">ناردنی پلان</button>
+    </form>`;
+  }else{
+   form=`
+    <h3>ناردنی ڕاپۆرتی مانگانە</h3>
+    <form onsubmit="saveMonthly(event,'${table}','${type}')">
+     <div class="formgrid">
+      <label>مانگ<input id="mMonth" type="number" min="1" max="12" required></label>
+      <label>ساڵ<input id="mYear" type="number" min="2020" max="2100" required></label>
+     </div>
+     <label>وانە تەواوکراوەکان<textarea id="mCompleted" required></textarea></label>
+     <label>پێشکەوتنی قوتابیان<textarea id="mProgress"></textarea></label>
+     <label>دۆخی ئامادەبوون<textarea id="mAttendance"></textarea></label>
+     <label>کێشە و ئاڵنگارییەکان<textarea id="mChallenges"></textarea></label>
+     <label>ئەنجامەکان<textarea id="mOutcomes"></textarea></label>
+     <label>پێشنیاری مانگی داهاتوو<textarea id="mSuggestions"></textarea></label>
+     <button class="btn" type="submit">ناردنی ڕاپۆرت</button>
+    </form>`;
+  }
+  setForm(form);
+ }else{
+  $("moduleActions").classList.add("hidden");
+ }
+
+ let cols=[
+  {key:"teacher_id",label:"ناسنامەی مامۆستا"},
+  {key:"month",label:"مانگ"},
+  {key:"year",label:"ساڵ"}
+ ];
+
+ if(type==="plans"){
+  cols.push(
+   {key:"objectives",label:"ئامانجەکان"},
+   {key:"lessons_topics",label:"وانەکان"},
+   {key:"status",label:"دۆخ"},
+   {key:"manager_notes",label:"تێبینی بەڕێوەبەر"}
+  );
+ }else{
+  cols.push(
+   {key:"completed_lessons",label:"وانە تەواوکراوەکان"},
+   {key:"student_progress",label:"پێشکەوتنی قوتابیان"},
+   {key:"status",label:"دۆخ"},
+   {key:"manager_notes",label:"تێبینی بەڕێوەبەر"}
+  );
+ }
+
+ setContent(tableHTML(rows,cols,manager?(r=>
+  `<button class="btn green" onclick="reviewMonthly('${table}',${Number(r.id)},'approved')">پەسەندکردن</button>
+   <button class="btn danger" onclick="reviewMonthly('${table}',${Number(r.id)},'rejected')">ڕەتکردنەوە</button>`
+ ):null));
+}
+
+async function saveMonthly(e,table,type){
+ e.preventDefault();
+
+ const month=Number($("mMonth").value);
+ const year=Number($("mYear").value);
+
+ if(month<1||month>12||year<2020){
+  showMessage("moduleNotice","مانگ یان ساڵ نادروستە.","error");
+  return;
+ }
+
+ const payload={
+  teacher_id:currentUser.id,
+  department_id:currentDepartmentId||activeModule?.departmentId||null,
+  month,
+  year,
+  status:"pending"
+ };
+
+ if(type==="plans"){
+  payload.objectives=$("mObjectives").value.trim();
+  payload.lessons_topics=$("mLessons").value.trim();
+  payload.implementation_schedule=$("mSchedule").value.trim();
+  payload.proposed_activities=$("mActivities").value.trim();
+ }else{
+  payload.completed_lessons=$("mCompleted").value.trim();
+  payload.student_progress=$("mProgress").value.trim();
+  payload.attendance=$("mAttendance").value.trim();
+  payload.challenges=$("mChallenges").value.trim();
+  payload.outcomes=$("mOutcomes").value.trim();
+  payload.next_month_suggestions=$("mSuggestions").value.trim();
+ }
+
+ const {error}=await supabaseClient.from(table).insert(payload);
+
+ if(error){
+  showMessage("moduleNotice","ناردن سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","زانیارییەکان نێردران.","success");
+ await loadMonthly(table,type);
+}
+
+async function reviewMonthly(table,id,status){
+ if(!isManager()){
+  showMessage("moduleNotice","تەنها بەڕێوەبەری گشتی دەتوانێت بڕیار بدات.","error");
+  return;
+ }
+
+ const notes=prompt("تێبینی بەڕێوەبەر (ئارەزوومەندانە):")||"";
+
+ const {error}=await supabaseClient.from(table)
+  .update({status,manager_notes:notes}).eq("id",id);
+
+ if(error){
+  showMessage("moduleNotice","پاشەکەوتکردنی بڕیار سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","بڕیار پاشەکەوت کرا.","success");
+ await loadMonthly(table,table==="teacher_monthly_plans"?"plans":"reports");
+}
+
+async function loadActivities(){
+ let q=supabaseClient.from("activities").select("*")
+  .order("activity_date",{ascending:false});
+
+ if(activeModule?.departmentId){
+  q=q.eq("department_id",activeModule.departmentId);
+ }
+
+ const {data,error}=await q;
+ if(error){setContent("هەڵە لە هێنانی چالاکییەکان: "+esc(error.message));return;}
+
+ if(canManage()){
+  setForm(`
+   <h3>زیادکردنی چالاکیی نوێ</h3>
+   <form onsubmit="saveActivity(event)">
+    <label>ناوی چالاکی<input id="aTitle" required></label>
+    <label>جۆری چالاکی<input id="aType" required></label>
+    <label>وردەکاری<textarea id="aDescription"></textarea></label>
+    <div class="formgrid">
+     <label>بەروار<input id="aDate" type="date" required></label>
+     <label>شوێن<input id="aLocation"></label>
+    </div>
+    <label>کەسی بەرپرسیار<input id="aResponsible"></label>
+    <label>بەش<select id="aDepartment">${departmentOptions()}</select></label>
+    <label>بەشداربووان<textarea id="aParticipants"></textarea></label>
+    <button class="btn" type="submit">زیادکردنی چالاکی</button>
+   </form>`);
+ }else{
+  $("moduleActions").classList.add("hidden");
+ }
+
+ setContent(tableHTML(data||[],[
+  {key:"title",label:"ناوی چالاکی"},
+  {key:"activity_type",label:"جۆر"},
+  {key:"description",label:"وردەکاری"},
+  {key:"activity_date",label:"بەروار"},
+  {key:"location",label:"شوێن"},
+  {key:"responsible_person",label:"بەرپرسیار"},
+  {key:"participants",label:"بەشداربووان"}
+ ]));
+}
+
+async function saveActivity(e){
+ e.preventDefault();
+
+ if(!canManage()){
+  showMessage("moduleNotice","ڕێگەپێدراو نیت.","error");
+  return;
+ }
+
+ const department=$("aDepartment").value;
+
+ const payload={
+  title:$("aTitle").value.trim(),
+  activity_type:$("aType").value.trim(),
+  description:$("aDescription").value.trim(),
+  activity_date:$("aDate").value,
+  location:$("aLocation").value.trim(),
+  responsible_person:$("aResponsible").value.trim(),
+  participants:$("aParticipants").value.trim(),
+  department_id:department?Number(department):null,
+  created_by:currentUser.id
+ };
+
+ if(!payload.title||!payload.activity_type||!payload.activity_date){
+  showMessage("moduleNotice","ناو، جۆر و بەروار پێویستن.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.from("activities").insert(payload);
+
+ if(error){
+  showMessage("moduleNotice","زیادکردنی چالاکی سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("moduleNotice","چالاکی زیاد کرا.","success");
+ await loadActivities();
+}
+
+async function sendPasswordReset(){
+ const email=$("forgotEmail").value.trim();
+
+ if(!email){
+  showMessage("forgotMessage","تکایە ئیمەیڵەکەت بنووسە.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{
+  redirectTo:window.location.origin
+ });
+
+ if(error){
+  showMessage("forgotMessage","ناردنی لینک سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("forgotMessage","لینکی گۆڕینی وشەی نهێنی نێردرا. ئیمەیڵەکەت بپشکنە.","success");
+}
+
+async function saveNewPassword(){
+ const password=$("newPassword").value;
+
+ if(password.length<8){
+  showMessage("resetMessage","وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.","error");
+  return;
+ }
+
+ const {error}=await supabaseClient.auth.updateUser({password});
+
+ if(error){
+  showMessage("resetMessage","گۆڕینی وشەی نهێنی سەرکەوتوو نەبوو: "+error.message,"error");
+  return;
+ }
+
+ showMessage("resetMessage","وشەی نهێنی نوێ پاشەکەوت کرا. ئێستا دەتوانیت بچیتە ژوورەوە.","success");
+ await supabaseClient.auth.signOut();
+ showLogin();
+}
+
+async function signOut(){
+ await supabaseClient.auth.signOut();
+ currentUser=null;
+ currentProfile=null;
+ currentRole=null;
+ currentDepartmentId=null;
+ activeModule=null;
+ $("app").classList.add("hidden");
+ showLogin();
+}
+
+supabaseClient.auth.onAuthStateChange((event)=>{
+ if(event==="PASSWORD_RECOVERY"){
+  ["loginSection","signupSection","forgotPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+  $("resetPasswordSection").classList.remove("hidden");
+ }
+});
+
+checkSession();
+
 </script>
 </body>
 </html>
