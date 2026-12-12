@@ -99,6 +99,29 @@ footer{
 <p id="loginMessage"></p>
 
 </section>
+
+<section id="resetPasswordSection" style="display:none;max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;text-align:center;box-shadow:0 3px 15px #ccc">
+
+<h2>گۆڕینی وشەی نهێنی</h2>
+
+<input
+  id="newPassword"
+  type="password"
+  placeholder="وشەی نهێنی نوێ"
+  style="width:100%;padding:12px;margin:10px 0"
+>
+
+<button
+  onclick="saveNewPassword()"
+  style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px"
+>
+  پاشەکەوتکردن
+</button>
+
+<p id="resetMessage"></p>
+
+</section>
+
 <header>
   <img src="atlas-logo.png" alt="Atlas Institute Logo">
   <h1>ATLAS INSTITUTE</h1>
@@ -178,9 +201,29 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
-document.querySelectorAll("header, main, footer").forEach(function(element) {
-  element.style.display = "none";
-});
+
+function showCorrectPage() {
+  const isRecovery = window.location.hash.includes("type=recovery");
+
+  const login = document.getElementById("loginSection");
+  const reset = document.getElementById("resetPasswordSection");
+  const dashboard = document.querySelectorAll("header, main, footer");
+
+  dashboard.forEach(function(element) {
+    element.style.display = "none";
+  });
+
+  if (isRecovery) {
+    login.style.display = "none";
+    reset.style.display = "block";
+  } else {
+    login.style.display = "block";
+    reset.style.display = "none";
+  }
+}
+
+showCorrectPage();
+
 async function loginUser() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
@@ -200,6 +243,30 @@ async function loginUser() {
 
   message.textContent = "چوونەژوورەوە سەرکەوتوو بوو.";
 }
+
+async function saveNewPassword() {
+  const password = document.getElementById("newPassword").value;
+  const message = document.getElementById("resetMessage");
+
+  if (password.length < 8) {
+    message.textContent = "وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.";
+    return;
+  }
+
+  message.textContent = "چاوەڕێ بکە...";
+
+  const { error } = await supabaseClient.auth.updateUser({
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "هەڵە ڕوویدا: " + error.message;
+    return;
+  }
+
+  message.textContent = "وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.";
+}
+
 </script>
 </body>
 </html>
