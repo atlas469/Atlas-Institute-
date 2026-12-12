@@ -1,293 +1,462 @@
-
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Atlas Institute Management System</title>
-
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#f1f4f8;
-  color:#263445;
-}
-header{
-  background:linear-gradient(135deg,#123d68,#2879b9);
-  color:white;
-  text-align:center;
-  padding:25px 15px;
-  border-bottom:5px solid #aeb8c2;
-}
-header img{
-  width:115px;
-  height:auto;
-  max-width:70%;
-  margin-bottom:12px;
-}
-header h1{margin:0;font-size:28px}
-header p{margin:8px 0 0;color:#e4edf6}
-main{
-  max-width:1100px;
-  margin:25px auto;
-  padding:15px;
-}
-.welcome{
-  background:white;
-  padding:22px;
-  border-radius:14px;
-  margin-bottom:25px;
-}
-h2{color:#245b91}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:15px;
-  margin:18px 0 30px;
-}
-.card{
-  background:white;
-  border:1px solid #dce3eb;
-  border-radius:14px;
-  padding:22px;
-  border-right:5px solid #1769aa;
-  box-shadow:0 3px 12px rgba(0,0,0,.06);
-  text-align:center;
-}
-.card h3{
-  margin:0 0 10px;
-  color:#174f80;
-}
-.card p{
-  margin:0;
-  color:#737b87;
-  font-size:14px;
-}
-.year{
-  max-width:300px;
-  margin:20px auto 30px;
-  border-top:4px solid #1769aa;
-}
-.year p:first-of-type{
-  font-size:28px;
-  font-weight:bold;
-  color:#1769aa;
-}
-footer{
-  text-align:center;
-  padding:25px;
-  color:#737b87;
-}
+:root{--navy:#123d68;--blue:#1769aa;--sky:#2879b9;--grey:#aeb8c2;--bg:#f1f4f8;--ink:#263445;--muted:#737b87;--white:#fff;--line:#dce3eb;--red:#b42318;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.hidden{display:none!important}
+.top{background:linear-gradient(135deg,var(--navy),var(--sky));color:white;padding:18px 16px;text-align:center;border-bottom:5px solid var(--grey)}
+.top img{width:78px;max-height:78px;object-fit:contain}.top h1{margin:6px 0;font-size:24px}.top p{margin:5px}
+.wrap{max-width:1200px;margin:20px auto;padding:0 14px}
+.panel,.card,.loginbox{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #0000000c}
+.panel{padding:18px;margin-bottom:16px}.loginbox{max-width:440px;margin:35px auto;padding:24px;text-align:center}
+h2{color:#245b91;margin-top:0}h3{color:#174f80;margin-top:0}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:8px;margin:5px 0 12px;background:#fff}
+textarea{min-height:90px;resize:vertical}
+.btn{border:0;border-radius:8px;padding:10px 15px;background:var(--blue);color:white;margin:3px}
+.btn.secondary{background:#64748b}.btn.danger{background:var(--red)}.btn.green{background:var(--green)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px;margin:14px 0 24px}
+.card{padding:18px;text-align:center;border-right:5px solid var(--blue);cursor:pointer;transition:.15s}
+.card:hover{transform:translateY(-2px);box-shadow:0 6px 18px #00000014}.card p{color:var(--muted);font-size:14px;margin-bottom:0}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.toolbar h2{margin:0}.tablewrap{overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:650px;background:white}
+th,td{border-bottom:1px solid var(--line);padding:10px;text-align:right;vertical-align:top}
+th{background:#edf3f8;color:#174f80}
+.notice{padding:11px;border-radius:8px;background:#edf5fc;margin:10px 0;white-space:pre-wrap}
+.error{background:#fff0ef;color:#9b1c13}.success{background:#ecfdf3;color:#166534}
+.muted{color:var(--muted);font-size:13px}.actions{white-space:nowrap}
+.badge{display:inline-block;border-radius:20px;padding:4px 9px;background:#e8eef5;font-size:12px}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
+footer{text-align:center;color:var(--muted);padding:24px}
+.lang{float:left}
+@media(max-width:600px){.top h1{font-size:20px}.wrap{padding:0 9px}.panel{padding:13px}.card{padding:15px}.toolbar{align-items:stretch}.toolbar .btn{flex:1}}
 </style>
 </head>
-
 <body>
-<section id="loginSection" style="max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;box-shadow:0 3px 15px #ccc;text-align:center">
-
-<h2>بەخێربێیت بۆ پەیمانگەی ئەتڵەس</h2>
-
-<input id="loginEmail" type="email" placeholder="ئیمەیڵ" style="width:100%;padding:12px;margin:8px 0">
-
-<input id="loginPassword" type="password" placeholder="وشەی نهێنی" style="width:100%;padding:12px;margin:8px 0">
-
-<button onclick="loginUser()" style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px">
-چوونەژوورەوە
-</button>
-
-<p id="loginMessage"></p>
-
+<section id="loginSection" class="loginbox">
+  <h2>بەخێربێیت بۆ پەیمانگەی ئەتڵەس</h2>
+  <p class="muted">Atlas Institute Management System</p>
+  <input id="loginEmail" type="email" autocomplete="username" placeholder="ئیمەیڵ">
+  <input id="loginPassword" type="password" autocomplete="current-password" placeholder="وشەی نهێنی">
+  <button class="btn" style="width:100%" onclick="loginUser()">چوونەژوورەوە</button>
+  <p id="loginMessage" class="notice hidden"></p>
 </section>
 
-<section id="resetPasswordSection" style="display:none;max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;text-align:center;box-shadow:0 3px 15px #ccc">
-
-<h2>گۆڕینی وشەی نهێنی</h2>
-
-<input
-  id="newPassword"
-  type="password"
-  placeholder="وشەی نهێنی نوێ"
-  style="width:100%;padding:12px;margin:10px 0"
->
-
-<button
-  onclick="saveNewPassword()"
-  style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px"
->
-  پاشەکەوتکردن
-</button>
-
-<p id="resetMessage"></p>
-
+<section id="resetPasswordSection" class="loginbox hidden">
+  <h2>گۆڕینی وشەی نهێنی</h2>
+  <input id="newPassword" type="password" placeholder="وشەی نهێنی نوێ">
+  <button class="btn" style="width:100%" onclick="saveNewPassword()">پاشەکەوتکردن</button>
+  <p id="resetMessage" class="notice hidden"></p>
 </section>
 
-<header>
-  <img src="atlas-logo.png" alt="Atlas Institute Logo">
+<div id="app" class="hidden">
+<header class="top">
+  <img src="atlas-logo.png" alt="Atlas Institute Logo" onerror="this.style.display='none'">
   <h1>ATLAS INSTITUTE</h1>
-  <p>INSTITUTE MANAGEMENT SYSTEM</p>
   <p>سیستەمی بەڕێوەبردنی پەیمانگەی ئەتڵەس</p>
+  <p id="userLine"></p>
+  <button class="btn secondary" onclick="signOut()">چوونەدەرەوە</button>
 </header>
-
-<main>
-
-<section class="welcome">
-  <h2>داشبۆردی بەڕێوەبەرایەتی ئەتڵەس</h2>
-  <p>بەخێربێیت بۆ سیستەمی بەڕێوەبردن و چاودێری پەیمانگەی ئەتڵەس</p>
-</section>
-
-<h2>بەڕێوەبردن</h2>
-<div class="grid">
-  <div class="card">
-    <h3>بەڕێوەبەری گشتی</h3>
-    <p>General Manager</p>
+<div class="wrap">
+  <div id="homeView">
+    <section class="panel">
+      <h2>داشبۆردی بەڕێوەبەرایەتی ئەتڵەس</h2>
+      <p id="welcomeLine">بەخێربێیت بۆ سیستەمی بەڕێوەبردن و چاودێری پەیمانگەی ئەتڵەس</p>
+      <p class="muted">بەشەکان بە پێی ڕۆڵ و دەسەڵاتی هەژمارەکەت دەردەکەون.</p>
+    </section>
+    <h2>بەشە ئەکادیمییەکان</h2>
+    <div class="grid" id="departmentCards"></div>
+    <h2>بەشەکانی سیستەم</h2>
+    <div class="grid" id="moduleCards"></div>
   </div>
-  <div class="card">
-    <h3>بەڕێوەبەری یاریدەدەر</h3>
-    <p>Assistant Manager</p>
-  </div>
-  <div class="card">
-    <h3>بەڕێوەبەرانی بەشەکان</h3>
-    <p>Department Admins</p>
-  </div>
-  <div class="card">
-    <h3>مامۆستایان</h3>
-    <p>Teachers</p>
-  </div>
-  <div class="card">
-    <h3>قوتابیان</h3>
-    <p>Students</p>
-  </div>
+  <section id="moduleView" class="hidden">
+    <div class="toolbar">
+      <h2 id="moduleTitle">بەش</h2>
+      <button class="btn secondary" onclick="goHome()">گەڕانەوە بۆ داشبۆرد</button>
+    </div>
+    <div id="moduleNotice" class="notice hidden"></div>
+    <div id="moduleActions" class="panel hidden"></div>
+    <div id="moduleContent" class="panel"></div>
+  </section>
 </div>
-
-<h2>بەشە ئەکادیمییەکان</h2>
-<div class="grid">
-  <div class="card"><h3>چارەسەری سروشتی</h3><p>Natural Therapy</p></div>
-  <div class="card"><h3>کۆمپیوتەر</h3><p>Computer</p></div>
-  <div class="card"><h3>کارگێڕی</h3><p>Administration</p></div>
-  <div class="card"><h3>ژمێریاری</h3><p>Accounting</p></div>
-  <div class="card"><h3>وەرزش</h3><p>Sport</p></div>
-</div>
-
-<div class="card year">
-  <h3>ساڵی دامەزراندن</h3>
-  <p>٢٠١٤</p>
-  <p>Establishment Year</p>
-</div>
-
-<h2>بەشەکانی سیستەم</h2>
-<div class="grid">
-  <div class="card"><h3>قوتابیان و زانیارییان</h3><p>Student Records</p></div>
-  <div class="card"><h3>وانەکان</h3><p>Lessons</p></div>
-  <div class="card"><h3>ئامادەبوون</h3><p>Attendance</p></div>
-  <div class="card"><h3>نمرە و ئەنجامەکان</h3><p>Grades & Results</p></div>
-  <div class="card"><h3>مۆڵەتی قوتابیان</h3><p>Student Leave</p></div>
-  <div class="card"><h3>مۆڵەتی مامۆستایان</h3><p>Teacher Leave</p></div>
-  <div class="card"><h3>پلانی مانگانە</h3><p>Monthly Plans</p></div>
-  <div class="card"><h3>ڕاپۆرتی مامۆستایان</h3><p>Teacher Reports</p></div>
-  <div class="card"><h3>چالاکییەکان</h3><p>Activities</p></div>
-</div>
-
-</main>
-
 <footer>© 2014 ATLAS INSTITUTE</footer>
+</div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL = "https://tznaxtqdltdjngrlzjww.supabase.co";
 const SUPABASE_KEY = "sb_publishable_nUEN_miMDoaUtJaR4JZftQ_EZ4CPtiU";
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let currentUser = null;
+let currentProfile = null;
+let currentRole = null;
+let currentDepartmentId = null;
+let departments = [];
+let activeModule = null;
 
-function showCorrectPage() {
-  const isRecovery = window.location.hash.includes("type=recovery");
+const $ = id => document.getElementById(id);
+const roleNames = {
+ general_manager:"بەڕێوەبەری گشتی",
+ assistant_manager:"بەڕێوەبەری یاریدەدەر",
+ department_admin:"بەڕێوەبەری بەش",
+ teacher:"مامۆستا",
+ student:"قوتابی"
+};
+const departmentNames = [
+ ["چارەسەری سروشتی","Natural Therapy"],
+ ["کۆمپیوتەر","Computer"],
+ ["کارگێڕی","Administration"],
+ ["ژمێریاری","Accounting"],
+ ["وەرزش","Sport"]
+];
 
-  const login = document.getElementById("loginSection");
-  const reset = document.getElementById("resetPasswordSection");
-  const dashboard = document.querySelectorAll("header, main, footer");
-
-  dashboard.forEach(function(element) {
-    element.style.display = "none";
-  });
-
-  if (isRecovery) {
-    login.style.display = "none";
-    reset.style.display = "block";
-  } else {
-    login.style.display = "block";
-    reset.style.display = "none";
-  }
+function showMessage(id, text, type="") {
+ const el=$(id); el.textContent=text; el.className="notice"+(type?" "+type:"");
+ el.classList.remove("hidden");
+}
+function hideMessage(id){$(id).classList.add("hidden")}
+function esc(v){
+ return String(v ?? "").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isManager(){return currentRole==="general_manager"}
+function isAssistant(){return currentRole==="assistant_manager"}
+function isDeptAdmin(){return currentRole==="department_admin"}
+function isTeacher(){return currentRole==="teacher"}
+function isStudent(){return currentRole==="student"}
+function canManage(){return isManager() || isAssistant() || isDeptAdmin()}
+function deptFilter(query){
+ return isDeptAdmin() ? query.eq("department_id",currentDepartmentId) : query;
 }
 
-showCorrectPage();
-
-
-async function loginUser() {
-  const email = document.getElementById("loginEmail").value.trim();
-  const password = document.getElementById("loginPassword").value;
-  const message = document.getElementById("loginMessage");
-
-  message.textContent = "چاوەڕێ بکە...";
-
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    message.textContent = "هەڵەی ڕاستەقینە: " + error.message;
-    return;
-  }
-
-  message.textContent = "چوونەژوورەوە سەرکەوتوو بوو.";
-
-  const { data: profile, error: profileError } = await supabaseClient
-    .from("profiles")
-    .select("full_name, role, is_active")
-    .eq("user_id", data.user.id)
-    .single();
-
-  if (profileError || !profile || !profile.is_active) {
-    await supabaseClient.auth.signOut();
-    message.textContent = "پرۆفایل نەدۆزرایەوە یان ئەکاونتەکە چالاک نییە.";
-    return;
-  }
-
-  document.getElementById("loginSection").style.display = "none";
-  document.getElementById("resetPasswordSection").style.display = "none";
-
-  document.querySelectorAll("header, main, footer").forEach(function(element) {
-    element.style.display = "";
-  });
+async function loginUser(){
+ const email=$("loginEmail").value.trim(), password=$("loginPassword").value;
+ showMessage("loginMessage","چاوەڕێ بکە...");
+ const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+ if(error){showMessage("loginMessage","هەڵە لە چوونەژوورەوە: "+error.message,"error");return}
+ const {data:profile,error:pErr}=await supabaseClient.from("profiles")
+  .select("user_id,full_name,role,department_id,is_active").eq("user_id",data.user.id).single();
+ if(pErr || !profile || profile.is_active===false){
+  await supabaseClient.auth.signOut();
+  showMessage("loginMessage","پرۆفایل نەدۆزرایەوە یان هەژمارەکە چالاک نییە.","error");return;
+ }
+ await initializeApp(data.user,profile);
+}
+async function initializeApp(user,profile){
+ currentUser=user; currentProfile=profile; currentRole=profile.role; currentDepartmentId=profile.department_id;
+ $("loginSection").classList.add("hidden"); $("resetPasswordSection").classList.add("hidden"); $("app").classList.remove("hidden");
+ $("userLine").textContent=(profile.full_name||user.email)+" — "+(roleNames[currentRole]||currentRole);
+ $("welcomeLine").textContent="بەخێربێیت "+(profile.full_name||"")+"، "+(roleNames[currentRole]||"");
+ await loadDepartments();
+ renderHome();
+}
+async function loadDepartments(){
+ const {data,error}=await supabaseClient.from("departments").select("id,name_ku,name_en").order("id");
+ if(!error && data) departments=data;
+}
+async function checkSession(){
+ const {data}=await supabaseClient.auth.getSession();
+ if(data.session){
+  const {data:p,error}=await supabaseClient.from("profiles").select("user_id,full_name,role,department_id,is_active")
+   .eq("user_id",data.session.user.id).single();
+  if(!error && p && p.is_active!==false) await initializeApp(data.session.user,p);
+ }
+}
+function renderHome(){
+ $("homeView").classList.remove("hidden"); $("moduleView").classList.add("hidden");
+ const dep=$("departmentCards"); dep.innerHTML="";
+ departments.forEach(d=>{
+  const card=document.createElement("div"); card.className="card";
+  card.innerHTML="<h3>"+esc(d.name_ku)+"</h3><p>"+esc(d.name_en)+"</p>";
+  card.onclick=()=>openModule("department",d.id); dep.appendChild(card);
+ });
+ const modules=[
+  {id:"students",ku:"قوتابیان و زانیارییان",en:"Student Records",roles:["general_manager","assistant_manager","department_admin"]},
+  {id:"teachers",ku:"مامۆستایان",en:"Teacher Records",roles:["general_manager"]},
+  {id:"lessons",ku:"وانەکان",en:"Lessons",roles:["general_manager","assistant_manager","department_admin","teacher","student"]},
+  {id:"attendance",ku:"ئامادەبوون",en:"Student Attendance",roles:["general_manager","assistant_manager","department_admin","teacher"]},
+  {id:"grades",ku:"نمرە و ئەنجامەکان",en:"Grades & Results",roles:["general_manager","assistant_manager","department_admin","teacher","student"]},
+  {id:"student_leave",ku:"مۆڵەتی قوتابیان",en:"Student Leave",roles:["general_manager","assistant_manager","department_admin","student"]},
+  {id:"teacher_leave",ku:"مۆڵەتی مامۆستایان",en:"Teacher Leave",roles:["general_manager","assistant_manager","teacher"]},
+  {id:"plans",ku:"پلانی مانگانە",en:"Monthly Plans",roles:["general_manager","assistant_manager","department_admin","teacher"]},
+  {id:"reports",ku:"ڕاپۆرتی مامۆستایان",en:"Teacher Reports",roles:["general_manager","assistant_manager","department_admin","teacher"]},
+  {id:"activities",ku:"چالاکییەکان",en:"Activities",roles:["general_manager","assistant_manager","department_admin","teacher"]},
+  {id:"exams",ku:"تاقیکردنەوەکان",en:"Exams",roles:["general_manager","assistant_manager","department_admin"]}
+ ];
+ const box=$("moduleCards"); box.innerHTML="";
+ modules.filter(m=>m.roles.includes(currentRole)).forEach(m=>{
+  const c=document.createElement("div"); c.className="card";
+  c.innerHTML="<h3>"+m.ku+"</h3><p>"+m.en+"</p>";
+  c.onclick=()=>openModule(m.id); box.appendChild(c);
+ });
+}
+function goHome(){renderHome();activeModule=null}
+function openModule(id,departmentId=null){
+ activeModule={id,departmentId};
+ $("homeView").classList.add("hidden"); $("moduleView").classList.remove("hidden");
+ $("moduleActions").classList.add("hidden"); $("moduleContent").innerHTML="چاوەڕێ بکە...";
+ $("moduleNotice").classList.add("hidden");
+ if(id==="department"){
+  const d=departments.find(x=>String(x.id)===String(departmentId));
+  $("moduleTitle").textContent=d?d.name_ku:"بەش";
+  renderDepartment(d);
+  return;
+ }
+ const titles={students:"قوتابیان",teachers:"مامۆستایان",lessons:"وانەکان",attendance:"ئامادەبوونی قوتابیان",grades:"نمرە و ئەنجامەکان",student_leave:"داواکاری مۆڵەتی قوتابیان",teacher_leave:"داواکاری مۆڵەتی مامۆستایان",plans:"پلانی مانگانە",reports:"ڕاپۆرتی مانگانە",activities:"چالاکییەکان",exams:"تاقیکردنەوەکان"};
+ $("moduleTitle").textContent=titles[id]||"بەش";
+ loadModule(id);
+}
+function renderDepartment(d){
+ if(!d){$("moduleContent").textContent="بەشەکە نەدۆزرایەوە.";return}
+ const mods=[["students","قوتابیانی ئەم بەشە"],["teachers","مامۆستایانی ئەم بەشە"],["lessons","وانەکانی ئەم بەشە"],["attendance","ئامادەبوونی قوتابیان"],["grades","نمرەکان"],["plans","پلانە مانگانەکان"],["reports","ڕاپۆرتەکان"],["activities","چالاکییەکان"]];
+ $("moduleContent").innerHTML="<p><b>"+esc(d.name_ku)+"</b> — "+esc(d.name_en)+"</p><div class='grid'>"+
+ mods.filter(x=>x[0]!=="teachers"||isManager()).map(x=>"<div class='card' onclick=\"openModule('"+x[0]+"')\"><h3>"+x[1]+"</h3></div>").join("")+"</div>";
 }
 
-
-async function saveNewPassword() {
-  const password = document.getElementById("newPassword").value;
-  const message = document.getElementById("resetMessage");
-
-  if (password.length < 8) {
-    message.textContent = "وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.";
-    return;
-  }
-
-  message.textContent = "چاوەڕێ بکە...";
-
-  const { error } = await supabaseClient.auth.updateUser({
-    password: password
-  });
-
-  if (error) {
-    message.textContent = "هەڵە ڕوویدا: " + error.message;
-    return;
-  }
-
-  message.textContent = "وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.";
+function tableHTML(rows,columns,actionsFn){
+ if(!rows || !rows.length)return "<p class='muted'>هیچ تۆمارێک نییە.</p>";
+ return "<div class='tablewrap'><table><thead><tr>"+columns.map(c=>"<th>"+c.label+"</th>").join("")+(actionsFn?"<th>کردار</th>":"")+"</tr></thead><tbody>"+
+ rows.map(r=>"<tr>"+columns.map(c=>"<td>"+esc(typeof c.value==="function"?c.value(r):r[c.key])+"</td>").join("")+
+ (actionsFn?"<td class='actions'>"+actionsFn(r)+"</td>":"")+"</tr>").join("")+"</tbody></table></div>";
 }
+async function loadModule(id){
+ try{
+  if(id==="students")return await loadStudents();
+  if(id==="teachers")return await loadTeachers();
+  if(id==="lessons")return await loadLessons();
+  if(id==="attendance")return await loadAttendance();
+  if(id==="grades")return await loadGrades();
+  if(id==="student_leave")return await loadStudentLeave();
+  if(id==="teacher_leave")return await loadTeacherLeave();
+  if(id==="plans")return await loadMonthly("teacher_monthly_plans","plans");
+  if(id==="reports")return await loadMonthly("teacher_monthly_reports","reports");
+  if(id==="activities")return await loadActivities();
+  if(id==="exams")return await loadExams();
+ }catch(e){showMessage("moduleNotice","هەڵە: "+e.message,"error")}
+}
+function setForm(html){$("moduleActions").innerHTML=html;$("moduleActions").classList.remove("hidden")}
+function setContent(html){$("moduleContent").innerHTML=html}
+function departmentOptions(selected){
+ return '<option value="">هەموو بەشەکان</option>'+departments.map(d=>'<option value="'+esc(d.id)+'" '+(String(selected)===String(d.id)?"selected":"")+'>'+esc(d.name_ku)+'</option>').join("");
+}
+async function loadStudents(){
+ let q=supabaseClient.from("students").select("id,full_name,mobile,department_id,class_name,created_at").order("id",{ascending:false});
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ const {data,error}=await q;if(error)throw error;
+ let actions="";
+ if(canManage())actions='<button class="btn" onclick="studentForm()">زیادکردنی قوتابی</button>';
+ setForm(actions);
+ setContent(tableHTML(data,[{key:"id",label:"ID"},{key:"full_name",label:"ناوی قوتابی"},{key:"mobile",label:"مۆبایل"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{key:"class_name",label:"پۆل"}],
+  canManage()?r=>'<button class="btn secondary" onclick="studentForm('+r.id+')">دەستکاری</button>':null));
+}
+async function studentForm(id=null){
+ let row={};if(id){const {data,error}=await supabaseClient.from("students").select("*").eq("id",id).single();if(error){showMessage("moduleNotice",error.message,"error");return}row=data}
+ setForm(`<h3>${id?"دەستکاری زانیاری قوتابی":"زیادکردنی قوتابی"}</h3>
+ <form onsubmit="saveStudent(event,${id||"null"})">
+ <div class="formgrid"><label>ناوی تەواو<input id="s_name" required value="${esc(row.full_name||"")}"></label>
+ <label>ژمارەی مۆبایل<input id="s_mobile" value="${esc(row.mobile||"")}"></label>
+ <label>بەش<select id="s_dept" required>${departmentOptions(row.department_id||currentDepartmentId)}</select></label>
+ <label>پۆل<input id="s_class" value="${esc(row.class_name||"")}"></label></div>
+ <button class="btn">پاشەکەوتکردن</button></form>`);
+}
+async function saveStudent(e,id){e.preventDefault();const obj={full_name:$("s_name").value.trim(),mobile:$("s_mobile").value.trim()||null,department_id:Number($("s_dept").value),class_name:$("s_class").value.trim()||null};
+ let res=id?await supabaseClient.from("students").update(obj).eq("id",id):await supabaseClient.from("students").insert(obj);
+ if(res.error){showMessage("moduleNotice",res.error.message,"error");return}showMessage("moduleNotice","زانیاری قوتابی پاشەکەوت کرا.","success");await loadStudents();}
 
+async function loadTeachers(){
+ let q=supabaseClient.from("teachers").select("id,user_id,full_name,mobile,email,department_id,specialization,education,experience_years").order("id",{ascending:false});
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ const {data,error}=await q;if(error)throw error;
+ setForm(isManager()?'<button class="btn" onclick="teacherForm()">زیادکردنی مامۆستا</button>':'');
+ setContent(tableHTML(data,[{key:"full_name",label:"ناوی مامۆستا"},{key:"mobile",label:"مۆبایل"},{key:"email",label:"ئیمەیڵ"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{key:"specialization",label:"پسپۆڕی"}],isManager()?r=>'<button class="btn secondary" onclick="teacherForm('+r.id+')">دەستکاری</button>':null));
+}
+async function teacherForm(id=null){
+ let row={};if(id){const {data,error}=await supabaseClient.from("teachers").select("*").eq("id",id).single();if(error){showMessage("moduleNotice",error.message,"error");return}row=data}
+ setForm(`<h3>${id?"دەستکاری مامۆستا":"زیادکردنی مامۆستا"}</h3>
+ <p class="muted">بۆ زیادکردنی مامۆستای نوێ، user_id دەبێت هەژماری Auth ـی پێشوەختە دروستکراو بێت.</p>
+ <form onsubmit="saveTeacher(event,${id||"null"})"><div class="formgrid">
+ <label>ناوی تەواو<input id="t_name" required value="${esc(row.full_name||"")}"></label>
+ <label>ناسنامەی بەکارهێنەر (UUID)<input id="t_uid" value="${esc(row.user_id||"")}"></label>
+ <label>مۆبایل<input id="t_mobile" value="${esc(row.mobile||"")}"></label>
+ <label>ئیمەیڵ<input id="t_email" type="email" value="${esc(row.email||"")}"></label>
+ <label>بەش<select id="t_dept">${departmentOptions(row.department_id)}</select></label>
+ <label>پسپۆڕی<input id="t_spec" value="${esc(row.specialization||"")}"></label>
+ <label>خوێندن<input id="t_edu" value="${esc(row.education||"")}"></label>
+ <label>ساڵانی ئەزموون<input id="t_exp" type="number" min="0" value="${esc(row.experience_years??"")}"></label>
+ </div><button class="btn">پاشەکەوتکردن</button></form>`);
+}
+async function saveTeacher(e,id){e.preventDefault();const obj={full_name:$("t_name").value.trim(),user_id:$("t_uid").value.trim()||null,mobile:$("t_mobile").value.trim()||null,email:$("t_email").value.trim()||null,department_id:$("t_dept").value?Number($("t_dept").value):null,specialization:$("t_spec").value||null,education:$("t_edu").value||null,experience_years:$("t_exp").value?Number($("t_exp").value):null};
+ let res=id?await supabaseClient.from("teachers").update(obj).eq("id",id):await supabaseClient.from("teachers").insert(obj);
+ if(res.error){showMessage("moduleNotice",res.error.message,"error");return}showMessage("moduleNotice","زانیاری مامۆستا پاشەکەوت کرا.","success");await loadTeachers();}
+
+async function loadLessons(){
+ let q=supabaseClient.from("lessons").select("id,teacher_id,department_id,class_name,title,content,video_url,is_published,created_at").order("created_at",{ascending:false});
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ if(isTeacher())q=q.eq("teacher_id",currentUser.id);
+ if(isStudent())q=q.eq("is_published",true);
+ const {data,error}=await q;if(error)throw error;
+ setForm(isTeacher()?'<button class="btn" onclick="lessonForm()">زیادکردنی وانە</button>':(isManager()?'<button class="btn" onclick="lessonForm()">زیادکردنی وانە</button>':''));
+ setContent(tableHTML(data,[{key:"title",label:"ناونیشانی وانە"},{key:"class_name",label:"پۆل"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{value:r=>r.is_published?"بڵاوکراوەتەوە":"ڕەشنووس",label:"دۆخ"},{key:"video_url",label:"ڤیدیۆ"}],(isManager()||isTeacher())?r=>'<button class="btn secondary" onclick="lessonForm('+r.id+')">دەستکاری</button>':null));
+}
+async function lessonForm(id=null){
+ let row={};if(id){const {data,error}=await supabaseClient.from("lessons").select("*").eq("id",id).single();if(error){showMessage("moduleNotice",error.message,"error");return}row=data}
+ setForm(`<h3>${id?"دەستکاری وانە":"زیادکردنی وانە"}</h3><form onsubmit="saveLesson(event,${id||"null"})">
+ <div class="formgrid"><label>ناونیشان<input id="l_title" required value="${esc(row.title||"")}"></label>
+ <label>پۆل<input id="l_class" required value="${esc(row.class_name||"")}"></label>
+ <label>بەش<select id="l_dept" required>${departmentOptions(row.department_id||currentDepartmentId)}</select></label>
+ <label>لینکی ڤیدیۆ<input id="l_video" value="${esc(row.video_url||"")}"></label></div>
+ <label>ناوەڕۆکی وانە<textarea id="l_content">${esc(row.content||"")}</textarea></label>
+ <label><input id="l_pub" type="checkbox" style="width:auto" ${row.is_published?"checked":""}> بڵاوکردنەوەی وانە</label>
+ <button class="btn">پاشەکەوتکردن</button></form>`);
+}
+async function saveLesson(e,id){e.preventDefault();const obj={teacher_id:currentUser.id,department_id:Number($("l_dept").value),class_name:$("l_class").value.trim(),title:$("l_title").value.trim(),content:$("l_content").value||null,video_url:$("l_video").value.trim()||null,is_published:$("l_pub").checked};
+ let res=id?await supabaseClient.from("lessons").update(obj).eq("id",id):await supabaseClient.from("lessons").insert(obj);
+ if(res.error){showMessage("moduleNotice",res.error.message,"error");return}showMessage("moduleNotice","وانەکە پاشەکەوت کرا.","success");await loadLessons();}
+
+async function studentOptions(){let q=supabaseClient.from("students").select("id,full_name,class_name,department_id").order("full_name");if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);const {data,error}=await q;if(error)throw error;return data||[]}
+async function loadAttendance(){
+ const students=await studentOptions();
+ let q=supabaseClient.from("student_attendance").select("id,student_id,attendance_date,status,notes").order("attendance_date",{ascending:false}).limit(200);
+ const {data,error}=await q;if(error)throw error;
+ setForm(canManage()||isTeacher()?`<button class="btn" onclick="attendanceForm()">تۆمارکردنی ئامادەبوون</button>`:"");
+ setContent(tableHTML(data,[{value:r=>students.find(s=>s.id===r.student_id)?.full_name||("ID "+r.student_id),label:"قوتابی"},{key:"attendance_date",label:"بەروار"},{key:"status",label:"دۆخ"},{key:"notes",label:"تێبینی"}],null));
+}
+async function attendanceForm(){
+ const students=await studentOptions();
+ setForm(`<h3>تۆمارکردنی ئامادەبوون</h3><form onsubmit="saveAttendance(event)">
+ <label>قوتابی<select id="a_student" required>${students.map(s=>`<option value="${s.id}">${esc(s.full_name)} — ${esc(s.class_name||"")}</option>`).join("")}</select></label>
+ <div class="formgrid"><label>بەروار<input id="a_date" type="date" required value="${new Date().toISOString().slice(0,10)}"></label>
+ <label>دۆخ<select id="a_status"><option value="present">ئامادە</option><option value="absent">غایب</option><option value="late">دواکەوتوو</option><option value="excused">بە مۆڵەت</option></select></label></div>
+ <label>تێبینی<textarea id="a_notes"></textarea></label><button class="btn">پاشەکەوتکردن</button></form>`);
+}
+async function saveAttendance(e){e.preventDefault();const obj={student_id:Number($("a_student").value),attendance_date:$("a_date").value,status:$("a_status").value,recorded_by:currentUser.id,notes:$("a_notes").value||null};
+ const {error}=await supabaseClient.from("student_attendance").upsert(obj,{onConflict:"student_id,attendance_date"});if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","ئامادەبوون تۆمار کرا.","success");await loadAttendance();}
+
+async function loadGrades(){
+ let q=supabaseClient.from("student_grades").select("id,student_id,department_id,class_name,subject_name,exam_type,term,academic_year,score,max_score,notes").order("created_at",{ascending:false}).limit(200);
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ if(isStudent()){const {data:s}=await supabaseClient.from("students").select("id").eq("user_id",currentUser.id).maybeSingle();if(!s){setContent("پرۆفایلی قوتابی نییە.");return}q=q.eq("student_id",s.id)}
+ const {data,error}=await q;if(error)throw error;
+ const students=await studentOptions();
+ setForm(canManage()||isTeacher()?'<button class="btn" onclick="gradeForm()">تۆمارکردنی نمرە</button>':"");
+ setContent(tableHTML(data,[{value:r=>students.find(s=>s.id===r.student_id)?.full_name||("ID "+r.student_id),label:"قوتابی"},{key:"subject_name",label:"بابەت"},{key:"exam_type",label:"جۆری تاقیکردنەوە"},{key:"term",label:"وەرز"},{value:r=>r.score+" / "+r.max_score,label:"نمرە"}],null));
+}
+async function gradeForm(){const students=await studentOptions();setForm(`<h3>تۆمارکردنی نمرە</h3><form onsubmit="saveGrade(event)"><div class="formgrid">
+ <label>قوتابی<select id="g_student" required>${students.map(s=>`<option value="${s.id}">${esc(s.full_name)}</option>`).join("")}</select></label>
+ <label>بەش<select id="g_dept" required>${departmentOptions(currentDepartmentId)}</select></label>
+ <label>پۆل<input id="g_class" required></label><label>بابەت<input id="g_subject" required></label>
+ <label>جۆری تاقیکردنەوە<input id="g_type" required></label><label>وەرز<input id="g_term"></label>
+ <label>ساڵی خوێندن<input id="g_year" placeholder="2026-2027"></label><label>نمرە<input id="g_score" type="number" min="0" step="0.01" required></label>
+ <label>کۆی نمرە<input id="g_max" type="number" min="0.01" step="0.01" required></label></div>
+ <label>تێبینی<textarea id="g_notes"></textarea></label><button class="btn">پاشەکەوتکردن</button></form>`)}
+async function saveGrade(e){e.preventDefault();const obj={student_id:Number($("g_student").value),department_id:Number($("g_dept").value),class_name:$("g_class").value,subject_name:$("g_subject").value,exam_type:$("g_type").value,term:$("g_term").value||null,academic_year:$("g_year").value||null,score:Number($("g_score").value),max_score:Number($("g_max").value),notes:$("g_notes").value||null,recorded_by:currentUser.id};
+ if(obj.score>obj.max_score){showMessage("moduleNotice","نمرە نابێت لە کۆی نمرە زیاتر بێت.","error");return}
+ const {error}=await supabaseClient.from("student_grades").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","نمرە پاشەکەوت کرا.","success");await loadGrades();}
+
+async function loadStudentLeave(){
+ let q=supabaseClient.from("student_leave_requests").select("id,student_id,leave_date,number_of_days,reason,evidence_path,status,created_at").order("created_at",{ascending:false});
+ if(isStudent()){const {data:s,error:e}=await supabaseClient.from("students").select("id").eq("user_id",currentUser.id).maybeSingle();if(e)throw e;if(!s){setContent("پرۆفایلی قوتابی بۆ ئەم هەژمارە نییە.");return}q=q.eq("student_id",s.id)}
+ const {data,error}=await q;if(error)throw error;
+ const students=await studentOptions();
+ setForm(isStudent()?'<button class="btn" onclick="studentLeaveForm()">داواکاری مۆڵەت</button>':"");
+ setContent(tableHTML(data,[{value:r=>students.find(s=>s.id===r.student_id)?.full_name||("ID "+r.student_id),label:"قوتابی"},{key:"leave_date",label:"بەروار"},{key:"number_of_days",label:"ژمارەی ڕۆژ"},{key:"reason",label:"هۆکار"},{key:"status",label:"دۆخ"},{key:"evidence_path",label:"بەڵگە"}],isManager()?r=>`<button class="btn green" onclick="setLeaveStatus(${r.id},'approved','student_leave_requests')">پەسەند</button><button class="btn danger" onclick="setLeaveStatus(${r.id},'rejected','student_leave_requests')">ڕەتکردنەوە</button>`:null));
+}
+function studentLeaveForm(){setForm(`<h3>داواکاری مۆڵەتی قوتابی</h3><form onsubmit="saveStudentLeave(event)">
+ <div class="formgrid"><label>بەروار<input id="sl_date" type="date" required></label><label>ژمارەی ڕۆژ<input id="sl_days" type="number" min="1" required></label></div>
+ <label>هۆکاری مۆڵەت<textarea id="sl_reason" required></textarea></label>
+ <label>لینکی بەڵگە / دۆکیومێنت (ئەگەر هەیە)<input id="sl_evidence" type="url" placeholder="https://..."></label>
+ <button class="btn">ناردنی داواکاری</button></form><p class="muted">بۆ بارکردنی فایل بە شێوەی ڕاستەوخۆ، پێویستە Storage bucket و ڕێکخستنی دەسەڵاتەکانی دروست بکرێت.</p>`)}
+async function saveStudentLeave(e){e.preventDefault();const {data:s,error:e1}=await supabaseClient.from("students").select("id").eq("user_id",currentUser.id).single();if(e1){showMessage("moduleNotice",e1.message,"error");return}
+ const obj={student_id:s.id,leave_date:$("sl_date").value,number_of_days:Number($("sl_days").value),reason:$("sl_reason").value,evidence_path:$("sl_evidence").value||null,status:"pending"};
+ const {error}=await supabaseClient.from("student_leave_requests").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");await loadStudentLeave();}
+async function setLeaveStatus(id,status,table){const {error}=await supabaseClient.from(table).update({status}).eq("id",id);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","دۆخی داواکاری گۆڕدرا.","success");await loadModule(activeModule.id)}
+
+async function loadTeacherLeave(){
+ let q=supabaseClient.from("teacher_leave_requests").select("id,user_id,leave_date,number_of_days,status,created_at").order("created_at",{ascending:false});
+ if(isTeacher())q=q.eq("user_id",currentUser.id);
+ const {data,error}=await q;if(error)throw error;
+ setForm(isTeacher()?'<button class="btn" onclick="teacherLeaveForm()">داواکاری مۆڵەت</button>':"");
+ setContent(tableHTML(data,[{key:"user_id",label:"ناسنامەی مامۆستا"},{key:"leave_date",label:"بەروار"},{key:"number_of_days",label:"ژمارەی ڕۆژ"},{key:"status",label:"دۆخ"}],isManager()?r=>`<button class="btn green" onclick="setLeaveStatus(${r.id},'approved','teacher_leave_requests')">پەسەند</button><button class="btn danger" onclick="setLeaveStatus(${r.id},'rejected','teacher_leave_requests')">ڕەتکردنەوە</button>`:null));
+}
+function teacherLeaveForm(){setForm(`<h3>داواکاری مۆڵەتی مامۆستا</h3><form onsubmit="saveTeacherLeave(event)">
+ <div class="formgrid"><label>بەروار<input id="tl_date" type="date" required></label><label>ژمارەی ڕۆژ<input id="tl_days" type="number" min="1" required></label></div>
+ <button class="btn">ناردنی داواکاری</button></form>`)}
+async function saveTeacherLeave(e){e.preventDefault();const obj={user_id:currentUser.id,leave_date:$("tl_date").value,number_of_days:Number($("tl_days").value),status:"pending"};
+ const {error}=await supabaseClient.from("teacher_leave_requests").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","داواکاری مۆڵەت نێردرا.","success");await loadTeacherLeave();}
+
+async function loadMonthly(table,kind){
+ let q=supabaseClient.from(table).select("*").order("year",{ascending:false}).order("month",{ascending:false});
+ if(isTeacher())q=q.eq("teacher_id",currentUser.id);
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ const {data,error}=await q;if(error)throw error;
+ const isPlan=kind==="plans";
+ setForm(isTeacher()?`<button class="btn" onclick="monthlyForm('${kind}')">${isPlan?"ناردنی پلانی مانگانە":"ناردنی ڕاپۆرتی مانگانە"}</button>`:"");
+ const cols=[{key:"teacher_id",label:"ناسنامەی مامۆستا"},{key:"month",label:"مانگ"},{key:"year",label:"ساڵ"},{key:"status",label:"دۆخ"},{key:"manager_notes",label:"تێبینی بەڕێوەبەر"}];
+ setContent(tableHTML(data,cols,(isManager()||isAssistant()||isDeptAdmin())?r=>`<button class="btn secondary" onclick="reviewMonthly('${table}',${r.id},'approved')">پەسەند</button><button class="btn danger" onclick="reviewMonthly('${table}',${r.id},'revision_requested')">داوای چاکسازی</button>`:null));
+}
+function monthlyForm(kind){
+ const isPlan=kind==="plans";
+ const fields=isPlan?`
+ <label>ئامانجەکان<textarea id="m_a"></textarea></label><label>بابەتەکانی وانە<textarea id="m_b"></textarea></label><label>خشتەی جێبەجێکردن<textarea id="m_c"></textarea></label><label>چالاکییە پێشنیارکراوەکان<textarea id="m_d"></textarea></label>`:
+ `<label>وانە تەواوکراوەکان<textarea id="m_a"></textarea></label><label>پێشکەوتنی قوتابیان<textarea id="m_b"></textarea></label><label>ئامادەبوون<textarea id="m_c"></textarea></label><label>ئاستەنگەکان<textarea id="m_d"></textarea></label><label>ئەنجامەکان<textarea id="m_e"></textarea></label><label>پێشنیار بۆ مانگی داهاتوو<textarea id="m_f"></textarea></label>`;
+ setForm(`<h3>${isPlan?"پلانی مانگانە":"ڕاپۆرتی مانگانە"}</h3><form onsubmit="saveMonthly(event,'${kind}')">
+ <div class="formgrid"><label>مانگ<input id="m_month" type="number" min="1" max="12" required value="${new Date().getMonth()+1}"></label><label>ساڵ<input id="m_year" type="number" required value="${new Date().getFullYear()}"></label>
+ <label>بەش<select id="m_dept">${departmentOptions(currentDepartmentId)}</select></label></div>${fields}<button class="btn">ناردن</button></form>`);
+}
+async function saveMonthly(e,kind){e.preventDefault();const base={teacher_id:currentUser.id,department_id:$("m_dept").value?Number($("m_dept").value):null,month:Number($("m_month").value),year:Number($("m_year").value),status:"pending"};
+ let obj=kind==="plans"?{...base,objectives:$("m_a").value,lessons_topics:$("m_b").value,implementation_schedule:$("m_c").value,proposed_activities:$("m_d").value}:{...base,completed_lessons:$("m_a").value,student_progress:$("m_b").value,attendance:$("m_c").value,challenges:$("m_d").value,outcomes:$("m_e").value,next_month_suggestions:$("m_f").value};
+ const table=kind==="plans"?"teacher_monthly_plans":"teacher_monthly_reports";const {error}=await supabaseClient.from(table).insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","ناردن سەرکەوتوو بوو.","success");await loadMonthly(table,kind);}
+async function reviewMonthly(table,id,status){const note=prompt("تێبینی بەڕێوەر (ئارەزوومەندانە):")||null;const {error}=await supabaseClient.from(table).update({status,manager_notes:note}).eq("id",id);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","پێداچوونەوە پاشەکەوت کرا.","success");await loadModule(activeModule.id);}
+
+async function loadActivities(){
+ let q=supabaseClient.from("activities").select("id,title,activity_type,description,activity_date,location,responsible_person,participants,department_id,created_at").order("activity_date",{ascending:false});
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ const {data,error}=await q;if(error)throw error;
+ setForm(canManage()||isTeacher()?'<button class="btn" onclick="activityForm()">زیادکردنی چالاکی</button>':"");
+ setContent(tableHTML(data,[{key:"title",label:"ناونیشان"},{key:"activity_type",label:"جۆر"},{key:"activity_date",label:"بەروار"},{key:"location",label:"شوێن"},{key:"responsible_person",label:"بەرپرسیار"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"}],null));
+}
+function activityForm(){setForm(`<h3>زیادکردنی چالاکی</h3><form onsubmit="saveActivity(event)"><div class="formgrid">
+ <label>ناونیشان<input id="ac_title" required></label><label>جۆری چالاکی<input id="ac_type" required></label><label>بەروار<input id="ac_date" type="date"></label><label>شوێن<input id="ac_location"></label><label>بەرپرسیار<input id="ac_person"></label><label>بەش<select id="ac_dept">${departmentOptions(currentDepartmentId)}</select></label></div>
+ <label>وەسف<textarea id="ac_desc"></textarea></label><label>بەشداربووان<textarea id="ac_people"></textarea></label><button class="btn">پاشەکەوتکردن</button></form>`)}
+async function saveActivity(e){e.preventDefault();const obj={title:$("ac_title").value,activity_type:$("ac_type").value,activity_date:$("ac_date").value||null,location:$("ac_location").value||null,responsible_person:$("ac_person").value||null,department_id:$("ac_dept").value?Number($("ac_dept").value):null,description:$("ac_desc").value||null,participants:$("ac_people").value||null,created_by:currentUser.id};
+ const {error}=await supabaseClient.from("activities").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","چالاکی پاشەکەوت کرا.","success");await loadActivities();}
+
+async function loadExams(){
+ let q=supabaseClient.from("exams").select("id,exam_name,department_id,exam_date,max_score,created_at").order("exam_date",{ascending:false});
+ if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
+ const {data,error}=await q;if(error)throw error;
+ setForm(isManager()?'<button class="btn" onclick="examForm()">زیادکردنی تاقیکردنەوە</button>':"");
+ setContent(tableHTML(data,[{key:"exam_name",label:"ناوی تاقیکردنەوە"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{key:"exam_date",label:"بەروار"},{key:"max_score",label:"کۆی نمرە"}],null));
+}
+function examForm(){setForm(`<h3>زیادکردنی تاقیکردنەوە</h3><form onsubmit="saveExam(event)"><div class="formgrid">
+ <label>ناوی تاقیکردنەوە<input id="ex_name" required></label><label>بەش<select id="ex_dept">${departmentOptions(currentDepartmentId)}</select></label>
+ <label>بەروار<input id="ex_date" type="date"></label><label>کۆی نمرە<input id="ex_max" type="number" min="1"></label></div><button class="btn">پاشەکەوتکردن</button></form>`)}
+async function saveExam(e){e.preventDefault();const obj={exam_name:$("ex_name").value,department_id:$("ex_dept").value?Number($("ex_dept").value):null,exam_date:$("ex_date").value||null,max_score:$("ex_max").value?Number($("ex_max").value):null};
+ const {error}=await supabaseClient.from("exams").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","تاقیکردنەوە پاشەکەوت کرا.","success");await loadExams();}
+
+async function saveNewPassword(){
+ const password=$("newPassword").value;if(password.length<8){showMessage("resetMessage","وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.","error");return}
+ const {error}=await supabaseClient.auth.updateUser({password});if(error){showMessage("resetMessage",error.message,"error");return}
+ showMessage("resetMessage","وشەی نهێنی بە سەرکەوتوویی گۆڕدرا.","success");
+}
+async function signOut(){await supabaseClient.auth.signOut();location.reload()}
+function handleRecovery(){
+ const hash=window.location.hash||"";
+ if(hash.includes("type=recovery")){
+  $("loginSection").classList.add("hidden");$("resetPasswordSection").classList.remove("hidden");
+ }
+}
+handleRecovery();
+supabaseClient.auth.onAuthStateChange((event,session)=>{
+ if(event==="PASSWORD_RECOVERY"){$("loginSection").classList.add("hidden");$("resetPasswordSection").classList.remove("hidden")}
+});
+if(!window.location.hash.includes("type=recovery"))checkSession();
 </script>
 </body>
 </html>
