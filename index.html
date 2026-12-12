@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ku" dir="rtl">
 <head>
@@ -14,7 +15,7 @@ button,input,select,textarea{font:inherit}button{cursor:pointer}
 .top img{width:78px;max-height:78px;object-fit:contain}.top h1{margin:6px 0;font-size:24px}.top p{margin:5px}
 .wrap{max-width:1200px;margin:20px auto;padding:0 14px}
 .panel,.card,.loginbox{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #0000000c}
-.panel{padding:18px;margin-bottom:16px}.loginbox{max-width:440px;margin:35px auto;padding:24px;text-align:center}
+.panel{padding:18px;margin-bottom:16px}.loginbox{max-width:440px;margin:25px auto;padding:24px;text-align:center}
 h2{color:#245b91;margin-top:0}h3{color:#174f80;margin-top:0}
 input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5df;border-radius:8px;margin:5px 0 12px;background:#fff}
 textarea{min-height:90px;resize:vertical}
@@ -35,7 +36,8 @@ th{background:#edf3f8;color:#174f80}
 .badge{display:inline-block;border-radius:20px;padding:4px 9px;background:#e8eef5;font-size:12px}
 .formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 footer{text-align:center;color:var(--muted);padding:24px}
-.lang{float:left}
+.auth-switch{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.auth-switch button{flex:1;min-width:130px}
 @media(max-width:600px){.top h1{font-size:20px}.wrap{padding:0 9px}.panel{padding:13px}.card{padding:15px}.toolbar{align-items:stretch}.toolbar .btn{flex:1}}
 </style>
 </head>
@@ -46,12 +48,58 @@ footer{text-align:center;color:var(--muted);padding:24px}
   <input id="loginEmail" type="email" autocomplete="username" placeholder="ئیمەیڵ">
   <input id="loginPassword" type="password" autocomplete="current-password" placeholder="وشەی نهێنی">
   <button class="btn" style="width:100%" onclick="loginUser()">چوونەژوورەوە</button>
+  <button class="btn secondary" style="width:100%" onclick="showSignup()">تۆمارکردنی هەژماری نوێ</button>
+  <button class="btn secondary" style="width:100%" onclick="showForgotPassword()">لەبیرکردنی وشەی نهێنی</button>
   <p id="loginMessage" class="notice hidden"></p>
+</section>
+
+<section id="signupSection" class="loginbox hidden">
+  <h2>تۆمارکردنی هەژماری نوێ</h2>
+  <p class="muted">تەنها مامۆستا و قوتابی دەتوانن خۆیان تۆمار بکەن.</p>
+  <form onsubmit="registerUser(event)">
+    <label>جۆری هەژمار
+      <select id="signupRole" required onchange="toggleSignupStage()">
+        <option value="student">قوتابی</option>
+        <option value="teacher">مامۆستا</option>
+      </select>
+    </label>
+    <label>ناوی تەواو<input id="signupName" type="text" autocomplete="name" required maxlength="120"></label>
+    <label>ئیمەیڵ<input id="signupEmail" type="email" autocomplete="email" required></label>
+    <label>وشەی نهێنی<input id="signupPassword" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>دووبارەکردنەوەی وشەی نهێنی<input id="signupPassword2" type="password" autocomplete="new-password" minlength="8" required></label>
+    <label>بەش
+      <select id="signupDepartment" required>
+        <option value="">سەرەتا چاوەڕێ بکە...</option>
+      </select>
+    </label>
+    <label id="signupStageLabel">قۆناغ
+      <select id="signupStage" required>
+        <option value="">قۆناغ هەڵبژێرە</option>
+        <option value="قۆناغی یەکەم">قۆناغی یەکەم</option>
+        <option value="قۆناغی دووەم">قۆناغی دووەم</option>
+        <option value="قۆناغی سێیەم">قۆناغی سێیەم</option>
+        <option value="قۆناغی چوارەم">قۆناغی چوارەم</option>
+        <option value="قۆناغی پێنجەم">قۆناغی پێنجەم</option>
+      </select>
+    </label>
+    <button id="signupSubmit" class="btn" style="width:100%" type="submit">دروستکردنی هەژمار</button>
+  </form>
+  <p id="signupMessage" class="notice hidden"></p>
+  <button class="btn secondary" style="width:100%" onclick="showLogin()">گەڕانەوە بۆ چوونەژوورەوە</button>
+</section>
+
+<section id="forgotPasswordSection" class="loginbox hidden">
+  <h2>گەڕاندنەوەی وشەی نهێنی</h2>
+  <p class="muted">ئیمەیڵەکەت بنووسە بۆ ناردنی لینکی گۆڕینی وشەی نهێنی.</p>
+  <input id="forgotEmail" type="email" placeholder="ئیمەیڵ" required>
+  <button class="btn" style="width:100%" onclick="sendPasswordReset()">ناردنی لینک</button>
+  <p id="forgotMessage" class="notice hidden"></p>
+  <button class="btn secondary" style="width:100%" onclick="showLogin()">گەڕانەوە</button>
 </section>
 
 <section id="resetPasswordSection" class="loginbox hidden">
   <h2>گۆڕینی وشەی نهێنی</h2>
-  <input id="newPassword" type="password" placeholder="وشەی نهێنی نوێ">
+  <input id="newPassword" type="password" placeholder="وشەی نهێنی نوێ (لانیکەم ٨ پیت)">
   <button class="btn" style="width:100%" onclick="saveNewPassword()">پاشەکەوتکردن</button>
   <p id="resetMessage" class="notice hidden"></p>
 </section>
@@ -109,13 +157,6 @@ const roleNames = {
  teacher:"مامۆستا",
  student:"قوتابی"
 };
-const departmentNames = [
- ["چارەسەری سروشتی","Natural Therapy"],
- ["کۆمپیوتەر","Computer"],
- ["کارگێڕی","Administration"],
- ["ژمێریاری","Accounting"],
- ["وەرزش","Sport"]
-];
 
 function showMessage(id, text, type="") {
  const el=$(id); el.textContent=text; el.className="notice"+(type?" "+type:"");
@@ -131,8 +172,82 @@ function isDeptAdmin(){return currentRole==="department_admin"}
 function isTeacher(){return currentRole==="teacher"}
 function isStudent(){return currentRole==="student"}
 function canManage(){return isManager() || isAssistant() || isDeptAdmin()}
-function deptFilter(query){
- return isDeptAdmin() ? query.eq("department_id",currentDepartmentId) : query;
+
+function showLogin(){
+ ["signupSection","forgotPasswordSection","resetPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+ $("loginSection").classList.remove("hidden");
+}
+function showSignup(){
+ ["loginSection","forgotPasswordSection","resetPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+ $("signupSection").classList.remove("hidden");
+ loadSignupDepartments();
+}
+function showForgotPassword(){
+ ["loginSection","signupSection","resetPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+ $("forgotPasswordSection").classList.remove("hidden");
+}
+function toggleSignupStage(){
+ const student=$("signupRole").value==="student";
+ $("signupStageLabel").classList.toggle("hidden",!student);
+ $("signupStage").required=student;
+ if(!student)$("signupStage").value="";
+}
+async function loadSignupDepartments(){
+ const select=$("signupDepartment");
+ select.innerHTML='<option value="">چاوەڕێ بکە...</option>';
+ const {data,error}=await supabaseClient.from("departments").select("id,name_ku").order("id");
+ if(error){
+  select.innerHTML='<option value="">هەڵە لە هێنانی بەشەکان</option>';
+  showMessage("signupMessage","نەتوانرا بەشەکان بهێنرێن: "+error.message,"error");
+  return;
+ }
+ departments=data||[];
+ select.innerHTML='<option value="">بەشێک هەڵبژێرە</option>'+
+  departments.map(d=>'<option value="'+esc(d.id)+'">'+esc(d.name_ku)+'</option>').join("");
+}
+async function registerUser(e){
+ e.preventDefault();
+ hideMessage("signupMessage");
+ const role=$("signupRole").value;
+ const fullName=$("signupName").value.trim();
+ const email=$("signupEmail").value.trim();
+ const password=$("signupPassword").value;
+ const password2=$("signupPassword2").value;
+ const departmentId=$("signupDepartment").value;
+ const stage=$("signupStage").value;
+ if(!["student","teacher"].includes(role)){
+  showMessage("signupMessage","جۆری هەژمار نادروستە.","error");return;
+ }
+ if(password.length<8){showMessage("signupMessage","وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.","error");return}
+ if(password!==password2){showMessage("signupMessage","وشە نهێنییەکان یەک ناگرنەوە.","error");return}
+ if(!fullName||!departmentId){showMessage("signupMessage","تکایە هەموو خانە پێویستەکان پڕ بکەرەوە.","error");return}
+ if(role==="student" && !stage){showMessage("signupMessage","تکایە قۆناغ هەڵبژێرە.","error");return}
+ const button=$("signupSubmit");button.disabled=true;button.textContent="تۆمارکردن...";
+ const metadata={full_name:fullName,role:role,department_id:String(departmentId)};
+ if(role==="student")metadata.stage=stage;
+ const {data,error}=await supabaseClient.auth.signUp({
+  email,password,options:{data:metadata}
+ });
+ button.disabled=false;button.textContent="دروستکردنی هەژمار";
+ if(error){
+  showMessage("signupMessage","تۆمارکردن سەرکەوتوو نەبوو: "+error.message,"error");return;
+ }
+ if(!data.user){
+  showMessage("signupMessage","هەژمار دروست نەبوو. تکایە دووبارە هەوڵ بدەرەوە.","error");return;
+ }
+ if(!data.session){
+  showMessage("signupMessage","هەژمارەکە دروست بوو، بەڵام سێشنێک نەدرا. لە Supabase دڵنیابە کە Email confirmation داخراوە، پاشان بچۆ ژوورەوە.","success");
+  return;
+ }
+ const {data:profile,error:pErr}=await supabaseClient.from("profiles")
+  .select("user_id,full_name,role,department_id,is_active").eq("user_id",data.user.id).maybeSingle();
+ if(pErr||!profile||profile.is_active===false){
+  await supabaseClient.auth.signOut();
+  showMessage("signupMessage","هەژمارەکە دروست بوو، بەڵام پرۆفایلەکە دروست نەبوو. تکایە پەیوەندی بە بەڕێوەبەرەوە بکە. "+(pErr?.message||""),"error");
+  return;
+ }
+ showMessage("signupMessage","تۆمارکردن سەرکەوتوو بوو. چاوەڕێ بکە...","success");
+ await initializeApp(data.user,profile);
 }
 
 async function loginUser(){
@@ -150,7 +265,8 @@ async function loginUser(){
 }
 async function initializeApp(user,profile){
  currentUser=user; currentProfile=profile; currentRole=profile.role; currentDepartmentId=profile.department_id;
- $("loginSection").classList.add("hidden"); $("resetPasswordSection").classList.add("hidden"); $("app").classList.remove("hidden");
+ ["loginSection","signupSection","forgotPasswordSection","resetPasswordSection"].forEach(id=>$(id).classList.add("hidden"));
+ $("app").classList.remove("hidden");
  $("userLine").textContent=(profile.full_name||user.email)+" — "+(roleNames[currentRole]||currentRole);
  $("welcomeLine").textContent="بەخێربێیت "+(profile.full_name||"")+"، "+(roleNames[currentRole]||"");
  await loadDepartments();
@@ -245,14 +361,18 @@ function setContent(html){$("moduleContent").innerHTML=html}
 function departmentOptions(selected){
  return '<option value="">هەموو بەشەکان</option>'+departments.map(d=>'<option value="'+esc(d.id)+'" '+(String(selected)===String(d.id)?"selected":"")+'>'+esc(d.name_ku)+'</option>').join("");
 }
+function stageOptions(selected){
+ const stages=["قۆناغی یەکەم","قۆناغی دووەم","قۆناغی سێیەم","قۆناغی چوارەم","قۆناغی پێنجەم"];
+ return '<option value="">قۆناغ هەڵبژێرە</option>'+stages.map(s=>'<option value="'+esc(s)+'" '+(selected===s?"selected":"")+'>'+esc(s)+'</option>').join("");
+}
 async function loadStudents(){
- let q=supabaseClient.from("students").select("id,full_name,mobile,department_id,class_name,created_at").order("id",{ascending:false});
+ let q=supabaseClient.from("students").select("id,full_name,mobile,department_id,stage,created_at").order("id",{ascending:false});
  if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);
  const {data,error}=await q;if(error)throw error;
  let actions="";
  if(canManage())actions='<button class="btn" onclick="studentForm()">زیادکردنی قوتابی</button>';
  setForm(actions);
- setContent(tableHTML(data,[{key:"id",label:"ID"},{key:"full_name",label:"ناوی قوتابی"},{key:"mobile",label:"مۆبایل"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{key:"class_name",label:"پۆل"}],
+ setContent(tableHTML(data,[{key:"id",label:"ID"},{key:"full_name",label:"ناوی قوتابی"},{key:"mobile",label:"مۆبایل"},{value:r=>departments.find(d=>d.id===r.department_id)?.name_ku||"",label:"بەش"},{key:"stage",label:"قۆناغ"}],
   canManage()?r=>'<button class="btn secondary" onclick="studentForm('+r.id+')">دەستکاری</button>':null));
 }
 async function studentForm(id=null){
@@ -262,10 +382,10 @@ async function studentForm(id=null){
  <div class="formgrid"><label>ناوی تەواو<input id="s_name" required value="${esc(row.full_name||"")}"></label>
  <label>ژمارەی مۆبایل<input id="s_mobile" value="${esc(row.mobile||"")}"></label>
  <label>بەش<select id="s_dept" required>${departmentOptions(row.department_id||currentDepartmentId)}</select></label>
- <label>پۆل<input id="s_class" value="${esc(row.class_name||"")}"></label></div>
+ <label>قۆناغ<select id="s_stage" required>${stageOptions(row.stage||"")}</select></label></div>
  <button class="btn">پاشەکەوتکردن</button></form>`);
 }
-async function saveStudent(e,id){e.preventDefault();const obj={full_name:$("s_name").value.trim(),mobile:$("s_mobile").value.trim()||null,department_id:Number($("s_dept").value),class_name:$("s_class").value.trim()||null};
+async function saveStudent(e,id){e.preventDefault();const obj={full_name:$("s_name").value.trim(),mobile:$("s_mobile").value.trim()||null,department_id:Number($("s_dept").value),stage:$("s_stage").value};
  let res=id?await supabaseClient.from("students").update(obj).eq("id",id):await supabaseClient.from("students").insert(obj);
  if(res.error){showMessage("moduleNotice",res.error.message,"error");return}showMessage("moduleNotice","زانیاری قوتابی پاشەکەوت کرا.","success");await loadStudents();}
 
@@ -319,7 +439,7 @@ async function saveLesson(e,id){e.preventDefault();const obj={teacher_id:current
  let res=id?await supabaseClient.from("lessons").update(obj).eq("id",id):await supabaseClient.from("lessons").insert(obj);
  if(res.error){showMessage("moduleNotice",res.error.message,"error");return}showMessage("moduleNotice","وانەکە پاشەکەوت کرا.","success");await loadLessons();}
 
-async function studentOptions(){let q=supabaseClient.from("students").select("id,full_name,class_name,department_id").order("full_name");if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);const {data,error}=await q;if(error)throw error;return data||[]}
+async function studentOptions(){let q=supabaseClient.from("students").select("id,full_name,stage,department_id").order("full_name");if(isDeptAdmin())q=q.eq("department_id",currentDepartmentId);const {data,error}=await q;if(error)throw error;return data||[]}
 async function loadAttendance(){
  const students=await studentOptions();
  let q=supabaseClient.from("student_attendance").select("id,student_id,attendance_date,status,notes").order("attendance_date",{ascending:false}).limit(200);
@@ -330,7 +450,7 @@ async function loadAttendance(){
 async function attendanceForm(){
  const students=await studentOptions();
  setForm(`<h3>تۆمارکردنی ئامادەبوون</h3><form onsubmit="saveAttendance(event)">
- <label>قوتابی<select id="a_student" required>${students.map(s=>`<option value="${s.id}">${esc(s.full_name)} — ${esc(s.class_name||"")}</option>`).join("")}</select></label>
+ <label>قوتابی<select id="a_student" required>${students.map(s=>`<option value="${s.id}">${esc(s.full_name)} — ${esc(s.stage||"")}</option>`).join("")}</select></label>
  <div class="formgrid"><label>بەروار<input id="a_date" type="date" required value="${new Date().toISOString().slice(0,10)}"></label>
  <label>دۆخ<select id="a_status"><option value="present">ئامادە</option><option value="absent">غایب</option><option value="late">دواکەوتوو</option><option value="excused">بە مۆڵەت</option></select></label></div>
  <label>تێبینی<textarea id="a_notes"></textarea></label><button class="btn">پاشەکەوتکردن</button></form>`);
@@ -440,6 +560,14 @@ function examForm(){setForm(`<h3>زیادکردنی تاقیکردنەوە</h3><
 async function saveExam(e){e.preventDefault();const obj={exam_name:$("ex_name").value,department_id:$("ex_dept").value?Number($("ex_dept").value):null,exam_date:$("ex_date").value||null,max_score:$("ex_max").value?Number($("ex_max").value):null};
  const {error}=await supabaseClient.from("exams").insert(obj);if(error){showMessage("moduleNotice",error.message,"error");return}showMessage("moduleNotice","تاقیکردنەوە پاشەکەوت کرا.","success");await loadExams();}
 
+async function sendPasswordReset(){
+ const email=$("forgotEmail").value.trim();
+ if(!email){showMessage("forgotMessage","ئیمەیڵ بنووسە.","error");return}
+ const redirectTo=window.location.origin+window.location.pathname;
+ const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo});
+ if(error){showMessage("forgotMessage","ناردنی لینک سەرکەوتوو نەبوو: "+error.message,"error");return}
+ showMessage("forgotMessage","ئەگەر ئەم ئیمەیڵە هەژماری هەبێت، لینکی گۆڕینی وشەی نهێنی بۆ دەنێردرێت.","success");
+}
 async function saveNewPassword(){
  const password=$("newPassword").value;if(password.length<8){showMessage("resetMessage","وشەی نهێنی دەبێت لانیکەم ٨ پیت بێت.","error");return}
  const {error}=await supabaseClient.auth.updateUser({password});if(error){showMessage("resetMessage",error.message,"error");return}
@@ -449,12 +577,16 @@ async function signOut(){await supabaseClient.auth.signOut();location.reload()}
 function handleRecovery(){
  const hash=window.location.hash||"";
  if(hash.includes("type=recovery")){
-  $("loginSection").classList.add("hidden");$("resetPasswordSection").classList.remove("hidden");
+  ["loginSection","signupSection","forgotPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+  $("resetPasswordSection").classList.remove("hidden");
  }
 }
 handleRecovery();
 supabaseClient.auth.onAuthStateChange((event,session)=>{
- if(event==="PASSWORD_RECOVERY"){$("loginSection").classList.add("hidden");$("resetPasswordSection").classList.remove("hidden")}
+ if(event==="PASSWORD_RECOVERY"){
+  ["loginSection","signupSection","forgotPasswordSection","app"].forEach(id=>$(id).classList.add("hidden"));
+  $("resetPasswordSection").classList.remove("hidden");
+ }
 });
 if(!window.location.hash.includes("type=recovery"))checkSession();
 </script>
