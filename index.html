@@ -224,6 +224,7 @@ function showCorrectPage() {
 
 showCorrectPage();
 
+
 async function loginUser() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
@@ -237,12 +238,32 @@ async function loginUser() {
   });
 
   if (error) {
-    message.textContent = "ئیمەیڵ یان وشەی نهێنی هەڵەیە.";
+    message.textContent = "هەڵەی ڕاستەقینە: " + error.message;
     return;
   }
 
   message.textContent = "چوونەژوورەوە سەرکەوتوو بوو.";
+
+  const { data: profile, error: profileError } = await supabaseClient
+    .from("profiles")
+    .select("full_name, role, is_active")
+    .eq("user_id", data.user.id)
+    .single();
+
+  if (profileError || !profile || !profile.is_active) {
+    await supabaseClient.auth.signOut();
+    message.textContent = "پرۆفایل نەدۆزرایەوە یان ئەکاونتەکە چالاک نییە.";
+    return;
+  }
+
+  document.getElementById("loginSection").style.display = "none";
+  document.getElementById("resetPasswordSection").style.display = "none";
+
+  document.querySelectorAll("header, main, footer").forEach(function(element) {
+    element.style.display = "";
+  });
 }
+
 
 async function saveNewPassword() {
   const password = document.getElementById("newPassword").value;
