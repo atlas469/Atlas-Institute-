@@ -84,7 +84,21 @@ footer{
 </head>
 
 <body>
+<section id="loginSection" style="max-width:420px;margin:40px auto;padding:25px;background:white;border-radius:15px;box-shadow:0 3px 15px #ccc;text-align:center">
 
+<h2>بەخێربێیت بۆ پەیمانگەی ئەتڵەس</h2>
+
+<input id="loginEmail" type="email" placeholder="ئیمەیڵ" style="width:100%;padding:12px;margin:8px 0">
+
+<input id="loginPassword" type="password" placeholder="وشەی نهێنی" style="width:100%;padding:12px;margin:8px 0">
+
+<button onclick="loginUser()" style="width:100%;padding:12px;background:#1769aa;color:white;border:0;border-radius:8px">
+چوونەژوورەوە
+</button>
+
+<p id="loginMessage"></p>
+
+</section>
 <header>
   <img src="atlas-logo.png" alt="Atlas Institute Logo">
   <h1>ATLAS INSTITUTE</h1>
@@ -164,6 +178,28 @@ const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
 );
+document.querySelectorAll("header, main, footer").forEach(function(element) {
+  element.style.display = "none";
+});
+async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "چاوەڕێ بکە...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "ئیمەیڵ یان وشەی نهێنی هەڵەیە.";
+    return;
+  }
+
+  message.textContent = "چوونەژوورەوە سەرکەوتوو بوو.";
+}
 </script>
 </body>
 </html>
